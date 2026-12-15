@@ -48,6 +48,8 @@ assert.equal(audit.observed_days_2025['Newcomen Bridge'], 0, 'Newcomen Bridge sh
 assert.equal(audit.observed_days_2025['Baggot Street Corridor'], 179, 'Baggot partial coverage must remain explicit.');
 assert.ok(html.includes('2025 mean daily counter readings'), 'Location table must label the metric as daily, not hourly.');
 assert.ok(html.includes('Strict sensitivity index · 70% counter coverage'), 'Zone detail must expose strict coverage sensitivity.');
+assert.ok(html.includes('Strict vs primary index'), 'Zone detail must show the strict-to-primary sensitivity comparison.');
+assert.ok(html.includes('not a measure of growth or a business opportunity score'), 'Sensitivity comparison must explain its interpretation.');
 assert.ok(html.includes('Sample · live feed unavailable'), 'Weather fallback must be visibly labelled.');
 
 const inlineScripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].filter(match => !/\bsrc\s*=/.test(match[1]));
