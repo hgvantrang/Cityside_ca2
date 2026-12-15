@@ -38,6 +38,17 @@ for (const row of data) {
   assert.ok(close(row[2], 'mean_daily_counter_reading'), row[0] + ': primary index must match source CSV.');
   assert.ok(close(row[8], 'strict_mean_daily_counter_reading'), row[0] + ': strict index must match source CSV.');
   assert.equal(row[9], Number(source[sourceHeader.indexOf('strict_days_with_observations')]), row[0] + ': strict observed days must match source CSV.');
+  assert.equal(row[6], Number(source[sourceHeader.indexOf('days_with_observations')]), row[0] + ': primary observed days must match source CSV.');
+  assert.ok(close(row[7], 'mean_zone_coverage_pct'), row[0] + ': mean counter coverage must match source CSV.');
+}
+const audit = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'cityside_local_date_aggregation_audit_v2.json'), 'utf8'));
+assert.equal(audit.corrected_duplicate_zone_local_date_keys, 0, 'Corrected local-date output must have no duplicate zone/date keys.');
+assert.equal(audit.corrected_daily_summary_rows, 25110, 'Corrected local-date output row count must match audit.');
+assert.equal(audit.observed_days_2025['Newcomen Bridge'], 0, 'Newcomen Bridge should remain in audit with zero observations.');
+assert.equal(audit.observed_days_2025['Baggot Street Corridor'], 179, 'Baggot partial coverage must remain explicit.');
+assert.ok(html.includes('2025 mean daily counter readings'), 'Location table must label the metric as daily, not hourly.');
+assert.ok(html.includes('Strict sensitivity index · 70% counter coverage'), 'Zone detail must expose strict coverage sensitivity.');
+assert.ok(html.includes('Sample · live feed unavailable'), 'Weather fallback must be visibly labelled.');
 }
 
 const inlineScripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].filter(match => !/\bsrc\s*=/.test(match[1]));
