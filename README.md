@@ -52,3 +52,20 @@ Matching uses normalized counter names (case, punctuation and parenthetical stat
 4. Build and independently validate normalized hourly and zone-level datasets.
 5. Connect approved business constraints and live weather sources.
 6. Replace illustrative dashboard outputs only after the above tests pass.
+
+
+## Validated zone summaries (prototype v0.5)
+
+Published lightweight, source-derived assets:
+- `data/cityside_zone_summary_v1.json` — compact metadata and latest complete-year (2025) candidate-zone summaries.
+- `data/cityside_zone_latest_year_2025.csv` — 2025 zone summary for download.
+
+Method:
+- DCC timestamps are UTC per the source documentation confirmed for this project; Met Éireann Phoenix Park timestamps are UTC. Join on UTC directly.
+- Convert to Europe/Dublin only for local calendar fields.
+- Retain partial-coverage counters for periods where readings exist. Missing is not zero.
+- Primary candidate-zone activity index uses the mean of available counter readings from counters with at least 20% full-period coverage; DCC metadata-removed counter ID 32 is excluded.
+- A separate stricter sensitivity index uses counters with at least 70% full-period coverage.
+- Do not interpret the zone index as total zone footfall, unique pedestrians, sales, conversion or revenue.
+- Candidate zones remain provisional. Newcomen Bridge (ZONE_07A) has no usable 2025 readings in the selected data period; this is not a recommendation to deploy there.
+- Dashboard allocation and opportunity ranking remain illustrative until zone boundaries and business constraints are approved.
