@@ -1,0 +1,11 @@
+zone_id,zone_name,mean_daily_counter_reading,median_daily_counter_reading,days_with_observations,mean_zone_coverage_pct
+ZONE_01,North Retail Core,352.45,362.61,575,56.51
+ZONE_02,West Retail Core,479.27,504.33,575,98.03
+ZONE_03,Central Liffey & College Green,557.07,560.98,575,68.39
+ZONE_04,Grafton & South Retail Core,990.72,1041.58,575,73.55
+ZONE_05,Baggot Street Corridor,3245.35,3067.91,269,23.31
+ZONE_06,Grand Canal Street,158.53,77.50,575,100.00
+ZONE_07A,Newcomen Bridge,,,0,0.00
+ZONE_07B,North Wall Quay & Samuel Beckett Bridge,1667.81,1592.00,575,52.70
+ZONE_08,Phibsborough,82.23,91.58,575,100.00
+ZONE_09,Portobello,299.18,261.24,575,100.00
