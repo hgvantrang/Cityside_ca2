@@ -55,3 +55,12 @@ Published corrected outputs: [zone summary JSON v2](data/cityside_zone_summary_v
 4. Connect approved business constraints to a controlled shared source (e.g. Google Sheets) only after permissions and validation are designed.
 5. Expand automated tests to cover source-data integrity, live-source freshness, timezone joins, weather fallback and user-input edge cases.
 6. Connect real forecast and official warning checks only with clear source labels and fail-safe behaviour.
+
+
+## Map and API integration status
+
+- Map layers use the keyless OpenStreetMap standard raster tile endpoint and Esri World Street Map / World Imagery services. The former CARTO basemap endpoints were removed after the deployed map returned an API-key-required error.
+- OpenStreetMap attribution is shown on the map. Its standard tile service is best-effort and subject to the OSM tile usage policy; it is suitable for prototype-level interactive viewing, not a guaranteed production SLA.
+- Open-Meteo is the only currently live data API in the page.
+- Dublin City Council's published Eco-Visio pedestrian/cycle counter API is listed as available but is not connected. Provider credentials are required. The site's historical footfall summaries remain derived from downloaded source files.
+- Retailer systems and Google Sheets are not connected; business constraints are manually entered and saved locally in the browser.
