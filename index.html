@@ -717,10 +717,10 @@ dialog[open]{animation:pop .5s var(--ease)}
     <div class="mapgrid">
       <div class="card glass mapcard" id="mapcard" data-clip data-style="night">
         <div id="lmap" role="application" aria-label="Interactive map of Dublin city centre showing six pedestrian counter locations"></div>
-        <div class="ml"><b>Dublin City Centre</b> · approximate street positions</div>
+        <div class="ml"><b>Dublin City Centre</b> · provisional zone centres <span id="dccGeoStatus" style="display:block;font-size:11px;margin-top:4px">DCC counter locations: loading official GeoJSON…</span></div>
         <div class="mt">
           <div class="seg" role="group" aria-label="Map style"><button class="active" data-mapstyle="night" type="button">Night</button><button data-mapstyle="streets" type="button">Streets</button><button data-mapstyle="sat" type="button">Satellite</button></div>
-          <div class="seg" role="group" aria-label="Map layers"><button class="active" data-mapmode="labels" type="button">Labels</button><button class="active" data-mapmode="heat" type="button">Glow</button><button class="active" data-mapmode="ring" type="button">5-min walk</button></div>
+          <div class="seg" role="group" aria-label="Map layers"><button class="active" data-mapmode="labels" type="button">Labels</button><button class="active" data-mapmode="heat" type="button">Glow</button><button class="active" data-mapmode="ring" type="button">5-min walk</button><button data-mapmode="dcc" type="button">DCC counters</button></div>
         </div>
         <div class="lg"><span><i style="background:#f0b43a"></i>Higher</span><span><i style="background:#9fc9d6"></i>Moderate</span><span><i style="background:#8fa397"></i>Lower</span><span><i class="wk"></i>~400 m</span></div>
         <div class="mapfail" id="mapfail" hidden>The map tiles could not load (check your connection). The ranking and table below still work.</div>
@@ -922,8 +922,9 @@ dialog[open]{animation:pop .5s var(--ease)}
     <div class="card" data-reveal>
       <div class="cardhead"><div><h3>Data source register</h3><p>Project integration status</p></div></div>
       <div class="tw"><table><thead><tr><th>Source</th><th>Purpose</th><th>Status</th><th>Next step</th></tr></thead><tbody>
-        <tr><td><b>Dublin City Council footfall</b></td><td>Historical pedestrian counts</td><td><span class="st warn">Summary published · not used in allocation</span></td><td>Validate counter status, coverage and candidate-zone mapping before decision scoring</td></tr>
-        <tr><td><b>Counter location metadata</b></td><td>Geographic mapping</td><td><span class="st warn">Metadata available · zones provisional</span></td><td>Validate counter coordinates and activation catchments</td></tr>
+        <tr><td><b>DCC / Eco-Counter location GeoJSON</b></td><td>Official counter coordinates and metadata</td><td><span class="st warn" id="srcDccGeo">Loading official source…</span></td><td>Public source snapshot; metadata last updated 11 March 2025. Does not contain live counts.</td></tr>
+        <tr><td><b>DCC historical footfall CSV</b></td><td>Historical pedestrian counter readings</td><td><span class="st warn">Processed source data · 2020–2026</span></td><td>Retain raw files, validate counters, coverage and timestamp semantics.</td></tr>
+        <tr><td><b>Eco-Visio live count API</b></td><td>15-minute counter readings and history</td><td><span class="st warn">Endpoint documented · access not yet verified</span></td><td>Official developer documentation specifies OAuth2 client credentials supplied for API access; test access before marking live.</td></tr>
         <tr><td><b>Open-Meteo</b></td><td>Live Dublin weather and forecast</td><td><span class="st warn" id="srcWx">Loading…</span></td><td>Cross-check against Met Éireann station observations</td></tr>
         <tr><td><b>Met Éireann</b></td><td>Official observations and warnings</td><td><span class="st warn">Not connected</span></td><td>Validate endpoint, station and timestamps</td></tr>
         <tr><td><b>Business constraints</b></td><td>Teams, budget and eligibility</td><td><span class="st neutral">Local sample</span></td><td>Replace with approved Google Sheet</td></tr>
@@ -933,7 +934,7 @@ dialog[open]{animation:pop .5s var(--ease)}
       <div class="card panel" data-reveal><h3>Decision policy</h3><p class="mu">Final recommendation thresholds must be derived after historical analysis, not selected to produce a preferred outcome.</p>
         <div class="insights" style="padding:22px 0 0"><div class="insight"><i>1</i><div><b>Opportunity metric</b><p>Define comparable location-level footfall measures.</p></div></div><div class="insight"><i>2</i><div><b>Recommendation thresholds</b><p>Derive cut-offs from evidence and document rationale.</p></div></div><div class="insight"><i>3</i><div><b>Operational feasibility</b><p>Apply approved rules by activation type and live conditions.</p></div></div></div>
       </div>
-      <div class="card panel" data-reveal style="--d:.15s"><h3>Responsible use</h3><p class="mu">Footfall is an external traffic indicator, not revenue. The platform supports decisions; a human remains accountable for approval.</p><div class="notice" style="margin-top:22px"><b>API &amp; integration status</b><br>● Open-Meteo weather: <b>LIVE</b> · keyless forecast API.<br>◷ DCC / Eco-Visio pedestrian &amp; cycle counters: <b>AVAILABLE, NOT CONNECTED</b> · API access requires provider credentials; historical DCC footfall summaries currently come from downloaded source files and do not drive allocation.<br>○ Retailer systems / Google Sheets: <b>NOT CONNECTED</b> · business constraints are entered manually in this prototype.<br><a href="https://data.gov.ie/dataset/pedestrian-and-cycle-counter-api-for-dublin-region" target="_blank" rel="noopener">View the published DCC / Eco-Visio API listing ↗</a></div></div>
+      <div class="card panel" data-reveal style="--d:.15s"><h3>Responsible use</h3><p class="mu">Footfall is an external traffic indicator, not revenue. The platform supports decisions; a human remains accountable for approval.</p><div class="notice" style="margin-top:22px"><b>API &amp; integration status</b><br>● Open-Meteo weather: <b>LIVE</b> · keyless forecast API.<br>◷ DCC counter locations: <b id="dccResponsibleStatus">OFFICIAL GEOJSON LOADING</b> · public location metadata only; source snapshot last updated 11 March 2025. Live count endpoint is a separate authenticated Eco-Visio API and is not yet verified.<br>○ Retailer systems / Google Sheets: <b>NOT CONNECTED</b> · business constraints are entered manually in this prototype.<br><a href="https://data.gov.ie/dataset/pedestrian-and-cycle-counter-api-for-dublin-region" target="_blank" rel="noopener">View the published DCC / Eco-Visio API listing ↗</a></div></div>
     </div>
   </div>
 </section>
@@ -1034,6 +1035,7 @@ const TILES = {
   sat:     { url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', att: 'Tiles © Esri — Source: Esri, Maxar, Earthstar Geographics', max: 19 }
 };
 let selected = 0, map = null, tileLayer = null, glowG = null, ringL = null, markers = [];
+let dccCounterLayer = null, dccGeoRequest = null;
 function setStyle(k) {
   if (!map || !TILES[k]) return;
   if (tileLayer) map.removeLayer(tileLayer);
@@ -1042,6 +1044,43 @@ function setStyle(k) {
   tileLayer.bringToBack();
   $('mapcard').dataset.style = k;
 }
+const DCC_GEOJSON_URL = 'https://data.smartdublin.ie/dataset/666ac025-f0ba-47b3-ad12-63faf1b1d4d2/resource/899fc2ca-52a2-4a6b-8817-d2726e17c9c3/download/eco-counter-locations.geojson';
+function setDccGeoStatus(message, state='warn') {
+  const a = $('dccGeoStatus'), b = $('srcDccGeo'), c = $('dccResponsibleStatus');
+  if (a) a.textContent = message;
+  [b,c].forEach(el => { if (el) { el.textContent = state === 'success' ? 'OFFICIAL METADATA LOADED' : state === 'error' ? 'SOURCE UNAVAILABLE' : message.toUpperCase(); el.className = 'st ' + (state === 'success' ? '' : state === 'error' ? 'neutral' : 'warn'); } });
+}
+async function loadDccCounterLocations() {
+  try {
+    const response = await fetch(DCC_GEOJSON_URL, { headers: { Accept: 'application/geo+json, application/json' } });
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    const geo = await response.json();
+    if (!geo || geo.type !== 'FeatureCollection' || !Array.isArray(geo.features)) throw new Error('Unexpected GeoJSON structure');
+    const valid = geo.features.filter(f => f && f.geometry && f.geometry.type === 'Point' && Array.isArray(f.geometry.coordinates) && f.geometry.coordinates.length >= 2 && f.geometry.coordinates.slice(0,2).every(Number.isFinite) && Math.abs(f.geometry.coordinates[1]) <= 90 && Math.abs(f.geometry.coordinates[0]) <= 180);
+    if (!valid.length) throw new Error('No valid point features');
+    if (!window.L || !map) throw new Error('Map library is unavailable');
+    if (dccCounterLayer) map.removeLayer(dccCounterLayer);
+    dccCounterLayer = L.layerGroup(valid.map(feature => {
+      const [lon,lat] = feature.geometry.coordinates;
+      const props = feature.properties || {};
+      const marker = L.circleMarker([lat,lon], { radius: 6, color: '#ffffff', weight: 1.5, fillColor: '#22c995', fillOpacity: .95 });
+      const title = props.name || props.Name || props['Counter Locations'] || props['Eco-Visio Output'] || props['Eco-Visio Oupput'] || 'DCC counter';
+      const type = props.userType || props['User Type'] || props.type || 'Type not specified';
+      const details = document.createElement('div');
+      const heading = document.createElement('b'); heading.textContent = String(title); details.appendChild(heading);
+      const line = document.createElement('div'); line.textContent = String(type); details.appendChild(line);
+      const coord = document.createElement('small'); coord.textContent = lat.toFixed(5) + ', ' + lon.toFixed(5); details.appendChild(coord);
+      marker.bindPopup(details); marker.bindTooltip(String(title), { direction: 'top' });
+      return marker;
+    }));
+    const enabled = document.querySelector('[data-mapmode="dcc"]')?.classList.contains('active');
+    if (enabled) dccCounterLayer.addTo(map);
+    setDccGeoStatus(valid.length + ' official counter location features loaded · metadata snapshot 11 Mar 2025', 'success');
+  } catch (error) {
+    console.warn('Official DCC counter-location GeoJSON could not be loaded.', error);
+    setDccGeoStatus('Official DCC counter metadata unavailable in this browser; existing historical summaries remain separate.', 'error');
+  }
+}
 function initMap() {
   if (!window.L) { $('mapfail').hidden = false; return; }
   try {
@@ -1049,6 +1088,7 @@ function initMap() {
     L.control.zoom({ position: 'bottomright' }).addTo(map);
     setStyle('night');
     map.fitBounds(L.latLngBounds(LL).pad(.28));
+    loadDccCounterLocations();
     glowG = L.layerGroup(data.map((d, i) => L.circle(LL[i], { radius: d[3] * 3.4, stroke: false, fillColor: '#f0b43a', fillOpacity: .09 + d[3] / 700, interactive: false }))).addTo(map);
     ringL = L.circle(LL[selected], { radius: 400, color: '#ffffff', weight: 1.4, dashArray: '4 7', fill: false, interactive: false }).addTo(map);
     markers = data.map((d, i) => {
@@ -1102,6 +1142,7 @@ qa('[data-mapmode]').forEach(btn => btn.addEventListener('click', () => {
   if (mode === 'labels') $('mapcard').classList.toggle('no-labels', !on);
   if (map && mode === 'heat') on ? glowG.addTo(map) : map.removeLayer(glowG);
   if (map && mode === 'ring') on ? ringL.addTo(map) : map.removeLayer(ringL);
+  if (map && mode === 'dcc') { if (on && dccCounterLayer) dccCounterLayer.addTo(map); else if (dccCounterLayer && map.hasLayer(dccCounterLayer)) map.removeLayer(dccCounterLayer); }
 }));
 
 /* ------------------------------------------------------------------ footfall chart */
