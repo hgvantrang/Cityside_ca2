@@ -75,6 +75,7 @@ assert.ok(html.includes('Map initialisation failed; keeping the rest of the dash
 assert.ok(html.includes("if (!map || !TILES[k]) return;"), 'Unknown map styles must be ignored safely.');
 assert.ok(html.includes('Weather response failed structure, timestamp or value validation.'), 'Weather payload must be validated before rendering.');
 assert.ok(html.includes('requestId === wxRequestId'), 'Stale weather requests must not overwrite newer results.');
+assert.ok(html.includes('Weather rendering failed; reverting to the labelled sample state.'), 'Unexpected weather rendering errors must fall back without breaking the dashboard.');
 assert.ok(html.includes('if (controller) controller.abort(); }, 12000'), 'Weather requests must have a bounded timeout with an AbortController fallback.');
 assert.ok(html.includes("typeof AbortController === 'function'"), 'Weather refresh must tolerate browsers without AbortController.');
 assert.ok(html.includes("if ('IntersectionObserver' in window) new IntersectionObserver"), 'Hero animation must not crash when IntersectionObserver is unavailable.');
