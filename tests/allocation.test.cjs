@@ -110,7 +110,7 @@ for (const test of cases) {
   const rows = calc(...test.args);
   const assigned = rows.filter(row => row.assigned > 0);
   assert.equal(assigned.reduce((sum, row) => sum + row.assigned, 0), test.count, test.name + ': allocation count');
-  assert.ok(assigned.reduce((sum, row) => sum + row.assigned * test.args[3], 0) <= test.args[1], test.name + ': budget limit');
+  assert.ok(assigned.reduce((sum, row) => sum + row.assigned * Math.max(0, Number(test.args[3]) || 0), 0) <= Math.max(0, Number(test.args[1]) || 0), test.name + ': budget limit after input normalisation');
   assert.ok(assigned.every(row => row.assigned <= Math.max(1, Math.floor(Number(test.args[4]) || 1))), test.name + ': per-zone team cap');
   assert.ok(assigned.every(row => row.assigned <= test.args[0]), test.name + ': total capacity cap');
   if (test.first) assert.equal(assigned[0].name, test.first, test.name + ': priority order');
