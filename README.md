@@ -12,7 +12,7 @@ A static decision-support prototype for exploring pedestrian activity, urban con
 
 ## Local Eco-Counter traffic
 
-Set `ECO_COUNTER_API_KEY` in the ignored `.env.local` file and run `python server.py`. Open http://127.0.0.1:8765 and select a counting site under Settings. The local server reads the key on each API request. The panel shows the latest available aggregate count from the week of the site's last observation, with its UTC timestamp. It refreshes every 15 minutes while the page is visible. This local connection is separate from the public GitHub Pages deployment and the historical zone summaries.
+Set `ECO_COUNTER_API_KEY` in the ignored `.env.local` file and run `python server.py`. Open http://127.0.0.1:8765 and select a counting site under Settings. The local server reads the key on each API request. The panel shows the latest available aggregate count from the week of the site's last observation, with its UTC timestamp. It refreshes every 15 minutes while the page is visible. On GitHub Pages, the deployment workflow uses the GitHub Actions secret `ECO_COUNTER_API_KEY` to retrieve the latest available hourly count for each site. It publishes `data/eco_latest.json` on push and on an hourly schedule. The public panel displays both the observation time and the time of the API check. Failed refreshes leave the previous deployment available.
 
 ## Simulated business scenario
 

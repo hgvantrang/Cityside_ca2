@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: '17 * * * *'
 
 permissions:
   contents: read
@@ -34,6 +36,10 @@ jobs:
           mkdir -p _site
           cp index.html .nojekyll _site/
           cp -R data _site/
+      - name: Fetch current Eco-Counter observations
+        env:
+          ECO_COUNTER_API_KEY: ${{ secrets.ECO_COUNTER_API_KEY }}
+        run: python3 scripts/eco_snapshot.py _site/data/eco_latest.json
       - name: Upload static site
         uses: actions/upload-pages-artifact@v3
         with:
