@@ -921,7 +921,7 @@ dialog[open]{animation:pop .5s var(--ease)}
     <div class="card" data-reveal>
       <div class="cardhead"><div><h3>Data source register</h3><p>Project integration status</p></div></div>
       <div class="tw"><table><thead><tr><th>Source</th><th>Purpose</th><th>Status</th><th>Next step</th></tr></thead><tbody>
-        <tr><td><b>Dublin City Council footfall</b></td><td>Historical pedestrian counts</td><td><span class="st warn">Audited · not integrated</span></td><td>Resolve counter status, timezone and zone mapping before integration</td></tr>
+        <tr><td><b>Dublin City Council footfall</b></td><td>Historical pedestrian counts</td><td><span class="st warn">Summary published · not used in allocation</span></td><td>Validate counter status, coverage and candidate-zone mapping before decision scoring</td></tr>
         <tr><td><b>Counter location metadata</b></td><td>Geographic mapping</td><td><span class="st warn">Metadata available · zones provisional</span></td><td>Validate counter coordinates and activation catchments</td></tr>
         <tr><td><b>Open-Meteo</b></td><td>Live Dublin weather and forecast</td><td><span class="st warn" id="srcWx">Loading…</span></td><td>Cross-check against Met Éireann station observations</td></tr>
         <tr><td><b>Met Éireann</b></td><td>Official observations and warnings</td><td><span class="st warn">Not connected</span></td><td>Validate endpoint, station and timestamps</td></tr>
@@ -932,7 +932,7 @@ dialog[open]{animation:pop .5s var(--ease)}
       <div class="card panel" data-reveal><h3>Decision policy</h3><p class="mu">Final recommendation thresholds must be derived after historical analysis, not selected to produce a preferred outcome.</p>
         <div class="insights" style="padding:22px 0 0"><div class="insight"><i>1</i><div><b>Opportunity metric</b><p>Define comparable location-level footfall measures.</p></div></div><div class="insight"><i>2</i><div><b>Recommendation thresholds</b><p>Derive cut-offs from evidence and document rationale.</p></div></div><div class="insight"><i>3</i><div><b>Operational feasibility</b><p>Apply approved rules by activation type and live conditions.</p></div></div></div>
       </div>
-      <div class="card panel" data-reveal style="--d:.15s"><h3>Responsible use</h3><p class="mu">Footfall is an external traffic indicator, not revenue. The platform supports decisions; a human remains accountable for approval.</p><div class="notice" style="margin-top:22px">ⓘ No API keys or retailer systems are configured. The only live connection is the keyless Open-Meteo weather feed; footfall values remain sample data.</div></div>
+      <div class="card panel" data-reveal style="--d:.15s"><h3>Responsible use</h3><p class="mu">Footfall is an external traffic indicator, not revenue. The platform supports decisions; a human remains accountable for approval.</p><div class="notice" style="margin-top:22px">ⓘ No API keys or retailer systems are configured. Source-derived footfall summaries are published but do not drive allocation; the only live connection is the keyless Open-Meteo weather feed.</div></div>
     </div>
   </div>
 </section>
