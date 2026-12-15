@@ -23,6 +23,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Run allocation regression tests
+        run: node tests/allocation.test.cjs
       - name: Configure Pages
         uses: actions/configure-pages@v5
         with:
