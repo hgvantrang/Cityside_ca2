@@ -7,6 +7,20 @@ const vm = require('node:vm');
 
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 
+function parseCsvLine(line) {
+  const values = []; let value = '', quoted = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (ch === '"' && quoted && line[i + 1] === '"') { value += '"'; i++; }
+    else if (ch === '"') quoted = !quoted;
+    else if (ch === ',' && !quoted) { values.push(value); value = ''; }
+    else value += ch;
+  }
+  values.push(value);
+  assert.equal(quoted, false, 'CSV row must not contain an unclosed quoted field.');
+  return values;
+}
+
 function captureArray(name) {
   const pattern = new RegExp('const ' + name + ' = (\\[[\\s\\S]*?\\]);');
   const match = html.match(pattern);
@@ -25,9 +39,9 @@ assert.ok(!data.some(row => row[0] === 'Newcomen Bridge'), 'Zero-observation New
 assert.ok(data.every(row => Number.isFinite(row[2]) && Number.isFinite(row[3]) && Number.isFinite(row[8]) && Number.isFinite(row[9])), 'Primary and strict footfall measures and illustrative scores must be numeric.');
 
 const sourceCsv = fs.readFileSync(path.join(__dirname, '..', 'data', 'cityside_zone_latest_year_2025_v2.csv'), 'utf8').trim().split(/\r?\n/);
-const sourceHeader = sourceCsv[0].split(',');
+const sourceHeader = parseCsvLine(sourceCsv[0]);
 const sourceRows = new Map(sourceCsv.slice(1).map(line => {
-  const values = line.split(',');
+  const values = parseCsvLine(line);
   return [values[sourceHeader.indexOf('zone_name')], values];
 }));
 assert.equal(sourceRows.size, 10, 'Source CSV should retain all ten audit zones.');
@@ -51,6 +65,19 @@ assert.ok(html.includes('Strict sensitivity index · 70% counter coverage'), 'Zo
 assert.ok(html.includes('Strict vs primary index'), 'Zone detail must show the strict-to-primary sensitivity comparison.');
 assert.ok(html.includes('not a measure of growth or a business opportunity score'), 'Sensitivity comparison must explain its interpretation.');
 assert.ok(html.includes('Sample · live feed unavailable'), 'Weather fallback must be visibly labelled.');
+assert.equal(new Set([...html.matchAll(/\\bid="([^"]+)"/g)].map(m => m[1])).size, [...html.matchAll(/\\bid="([^"]+)"/g)].length, 'Static HTML ids must be unique.');
+const staticIds = new Set([...html.matchAll(/\\bid="([^"]+)"/g)].map(m => m[1]));
+const unresolvedIds = [...new Set([...html.matchAll(/\\$\\('([^']+)'\\)/g)].map(m => m[1]).filter(id => !staticIds.has(id) && !['dScore','dBar','cfill','cl','cc','chit','tip'].includes(id)))];
+assert.deepEqual(unresolvedIds, [], 'Every static getElementById reference must resolve.');
+assert.ok(html.includes('id="budget" type="number" min="0" step="50" value="1500"'), 'HTML fallback budget must match the documented 1500 EUR demo default.');
+assert.ok(html.includes("if (!window.L) { $('mapfail').hidden = false; return; }"), 'Map must degrade gracefully when Leaflet is unavailable.');
+assert.ok(html.includes('Map initialisation failed; keeping the rest of the dashboard available.'), 'Map runtime errors must not stop the rest of the dashboard.');
+assert.ok(html.includes("if (!map || !TILES[k]) return;"), 'Unknown map styles must be ignored safely.');
+assert.ok(html.includes('Weather response failed structure, timestamp or value validation.'), 'Weather payload must be validated before rendering.');
+assert.ok(html.includes('requestId === wxRequestId'), 'Stale weather requests must not overwrite newer results.');
+assert.ok(html.includes('controller.abort(), 12000'), 'Weather requests must have a bounded timeout.');
+assert.equal((html.match(/\$\('refresh'\)\.addEventListener\('click'/g) || []).length, 1, 'Weather refresh must have one click handler.');
+
 
 const inlineScripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].filter(match => !/\bsrc\s*=/.test(match[1]));
 assert.ok(inlineScripts.length >= 2, 'Expected inline application scripts.');
