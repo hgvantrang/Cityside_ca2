@@ -1061,8 +1061,8 @@ function renderDetail() {
     <div class="nm">${d[0]}</div><div class="ar2">${d[1]} · provisional zone grouping</div>
     <div class="sc"><span id="dScore">0</span><small> / 100</small></div>
     <div class="bar"><i id="dBar" style="width:0"></i></div>
-    <div class="dgrid"><div><small>Mean daily counter reading · primary index</small><b>${Math.round(d[2]).toLocaleString('en-IE')}</b></div><div><small>Strict sensitivity index · 70% counter coverage</small><b>${Math.round(d[8]).toLocaleString('en-IE')} · ${d[9]} days</b></div><div><small>Illustrative activation window</small><b>${d[4]}</b></div><div><small>Illustrative status</small><b>${status(d)}</b></div><div><small>2025 coverage</small><b>${d[6]} / 365 days · ${d[7].toFixed(0)}% mean counter coverage</b></div></div>
-    <div class="ll">≈ ${LL[selected][0].toFixed(4)}° N, ${Math.abs(LL[selected][1]).toFixed(4)}° W · approximate street position, not a verified counter</div>`;
+    <div class="dgrid"><div><small>Mean daily counter reading · primary index</small><b>${Math.round(d[2]).toLocaleString('en-IE')}</b></div><div><small>Strict sensitivity index · 70% counter coverage</small><b>${Math.round(d[8]).toLocaleString('en-IE')} · ${d[9]} days</b></div><div><small>Strict vs primary index</small><b>${d[2] > 0 ? ((d[8] / d[2] - 1) * 100).toFixed(1) + '%' : 'n/a'}</b></div><div><small>Illustrative activation window</small><b>${d[4]}</b></div><div><small>Illustrative status</small><b>${status(d)}</b></div><div><small>2025 coverage</small><b>${d[6]} / 365 days · ${d[7].toFixed(0)}% mean counter coverage</b></div></div>
+    <p class="mu" style="margin-top:10px;font-size:12px">Sensitivity compares indices built from different counter inclusion thresholds (20% vs 70% full-period coverage). It is a robustness check, not a measure of growth or a business opportunity score.</p><div class="ll">≈ ${LL[selected][0].toFixed(4)}° N, ${Math.abs(LL[selected][1]).toFixed(4)}° W · approximate street position, not a verified counter</div>`;
   $('dScore').dataset.v = 0; tween($('dScore'), d[3]);
   requestAnimationFrame(() => { const b = $('dBar'); if (b) b.style.width = d[3] + '%'; });
 }
