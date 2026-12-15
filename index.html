@@ -1159,7 +1159,7 @@ async function loadWeather() {
     if (!r.ok) throw new Error('HTTP ' + r.status);
     const j = await r.json(), c = j && j.current;
     const required = ['temperature_2m','apparent_temperature','relative_humidity_2m','precipitation','weather_code','wind_speed_10m','wind_gusts_10m','wind_direction_10m','is_day'];
-    if (!c || required.some(k => c[k] === null || c[k] === undefined || !Number.isFinite(Number(c[k]))) || !j.hourly || !Array.isArray(j.hourly.time) || !j.daily || !Array.isArray(j.daily.sunrise) || !Array.isArray(j.daily.sunset)) {
+    if (!c || typeof c.time !== 'string' || required.some(k => c[k] === null || c[k] === undefined || !Number.isFinite(Number(c[k]))) || !j.hourly || !['time','temperature_2m','precipitation_probability','precipitation','weather_code'].every(k => Array.isArray(j.hourly[k]) && j.hourly[k].length === j.hourly.time.length) || !j.daily || !Array.isArray(j.daily.sunrise) || !Array.isArray(j.daily.sunset) || j.daily.sunrise.length !== j.daily.sunset.length) {
       throw new Error('The weather response was incomplete or had an unexpected structure.');
     }
     wxRaw = j;
@@ -1261,7 +1261,7 @@ function scenario(){const x=currentSettings(),teams=Math.max(0,Math.floor(+$('sc
  $('scenarioTeamLabel').textContent=teams;tween($('sDeploy'),n);tween($('sRetain'),teams-n);tween($('sBudget'),budget-used,euro);$('sLabel').textContent=teams+' teams';$('sLocations').textContent=n+' zones';$('sRetain2').textContent=teams-n;$('sUsed').textContent=euro(used);}
 $('scenarioTeams').addEventListener('input',scenario);$('scenarioBudget').addEventListener('input',scenario);
 $('reset').addEventListener('click',()=>{$('scenarioTeams').value=2;$('scenarioBudget').value=600;scenario();say('Scenario reset.');});
-$('exportBusiness').addEventListener('click',()=>{const blob=new Blob([JSON.stringify({label:'SIMULATED / USER-EDITABLE BUSINESS ASSUMPTIONS',settings:currentSettings(),saved_at:new Date().toISOString()},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='cityside-business-settings.json';a.click();URL.revokeObjectURL(a.href);say('Your business settings were exported.');});
+$('exportBusiness').addEventListener('click',()=>{const blob=new Blob([JSON.stringify({label:'SIMULATED / USER-EDITABLE BUSINESS ASSUMPTIONS',settings:currentSettings(),saved_at:new Date().toISOString()},null,2)],{type:'application/json'}),a=document.createElement('a');const u=URL.createObjectURL(blob);a.href=u;a.download='cityside-business-settings.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1500);say('Your business settings were exported.');});
 $('resetBusiness').addEventListener('click',()=>{Object.entries(DEMO_DEFAULTS).forEach(([k,v])=>{const el=$(k);if(el)el.value=v;});renderAlloc();scenario();say('Demo assumptions restored.');});
 
 
@@ -1295,7 +1295,7 @@ $('refresh').addEventListener('click', () => say('No live data connection yet. T
 /* CSV */
 function csv(file, headers, rows) {
   const s = [headers, ...rows].map(r => r.map(v => '"' + String(v ?? '').replace(/"/g, '""') + '"').join(',')).join('\n'), u = URL.createObjectURL(new Blob([s], { type: 'text/csv' })), a = document.createElement('a');
-  a.href = u; a.download = file; a.click(); URL.revokeObjectURL(u); say('CSV export prepared.');
+  a.href = u; a.download = file; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 1500); say('CSV export prepared.');
 }
 $('csv').addEventListener('click', () => csv('dublin-retail-allocation-demo.csv', ['Location', 'Score', 'Recommendation', 'Assigned'], alloc.map(x => [x.name, x.score, x.status, x.assigned ? 'Yes' : 'No'])));
 const REPORTS = {
