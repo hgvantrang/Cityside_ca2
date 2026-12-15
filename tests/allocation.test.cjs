@@ -22,7 +22,11 @@ assert.equal(data.length, 9, 'The interface should show nine zones with 2025 obs
 assert.equal(pos.length, data.length, 'POS marker count must match zone count.');
 assert.equal(ll.length, data.length, 'Map coordinate count must match zone count.');
 assert.ok(!data.some(row => row[0] === 'Newcomen Bridge'), 'Zero-observation Newcomen Bridge must not appear in the interface.');
-assert.ok(data.every(row => Number.isFinite(row[2]) && Number.isFinite(row[3])), 'Displayed footfall and illustrative scores must be numeric.');
+assert.ok(data.every(row => Number.isFinite(row[2]) && Number.isFinite(row[3]) && Number.isFinite(row[8]) && Number.isFinite(row[9])), 'Primary and strict footfall measures and illustrative scores must be numeric.');
+
+const inlineScripts = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)].filter(match => !/\\bsrc\\s*=/.test(match[1]));
+assert.ok(inlineScripts.length >= 2, 'Expected inline application scripts.');
+inlineScripts.forEach((match, index) => new vm.Script(match[2], { filename: 'index-inline-' + index + '.js' }));
 
 const start = html.indexOf('function calc(');
 const end = html.indexOf('\nfunction renderAlloc()', start);
