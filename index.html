@@ -647,7 +647,7 @@ dialog[open]{animation:pop .5s var(--ease)}
   <div class="wrap">
     <div class="sh">
       <div><div class="num" data-reveal id="today">Dublin, Ireland</div><h2 data-split><span id="greet">Good evening.</span> <em>Here’s the picture.</em></h2></div>
-      <div data-reveal style="--d:.2s"><p>A clear view of today’s pedestrian opportunity and your available activation resources.</p><div style="margin-top:20px"><button class="btn btn-line btn-sm" id="refresh" type="button">↻ Refresh view</button></div></div>
+      <div data-reveal style="--d:.2s"><p>A clear view of today’s pedestrian opportunity and your available activation resources.</p><div style="margin-top:20px"><button class="btn btn-line btn-sm" id="refresh" type="button">↻ Refresh weather</button></div></div>
     </div>
 
     <div class="grid kpis" data-stagger>
@@ -1290,7 +1290,7 @@ function recordApproval() {
 $('approve').addEventListener('click', () => { if (dlg.showModal) dlg.showModal(); else if (confirm('Record this illustrative draft as approved in this local prototype? No staff will be dispatched.')) recordApproval(); });
 $('cf-no').addEventListener('click', () => dlg.close());
 $('cf-ok').addEventListener('click', () => { dlg.close(); recordApproval(); });
-$('refresh').addEventListener('click', () => say('No live data connection yet. This view uses sample values.'));
+$('refresh').addEventListener('click', () => { say('Refreshing Dublin weather from Open-Meteo…'); loadWeather().then(() => say(wxNow && wxNow.live ? 'Live weather refreshed. Open-Meteo model data.' : 'Live weather unavailable; labelled sample values remain in use.')); });
 
 /* CSV */
 function csv(file, headers, rows) {
