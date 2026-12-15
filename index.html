@@ -730,8 +730,8 @@ dialog[open]{animation:pop .5s var(--ease)}
       </div>
     </div>
     <div class="card glass" style="margin-top:18px" data-reveal>
-      <div class="cardhead"><div><h3>Location footfall summary</h3><p>Illustrative hourly pedestrian count and relative opportunity score</p></div><span class="st neutral">Sample dataset</span></div>
-      <div class="tw"><table><thead><tr><th>Location</th><th>Mean daily counter reading · 2025</th><th>Illustrative score</th><th>Illustrative activation window</th><th>Illustrative band</th><th>Suggested status</th></tr></thead><tbody id="locationRows"></tbody></table></div>
+      <div class="cardhead"><div><h3>Location footfall summary</h3><p>2025 mean daily counter readings and illustrative opportunity scores</p></div><span class="st neutral">Sample dataset</span></div>
+      <div class="tw"><table><thead><tr><th>Location</th><th>Mean daily counter reading · 2025</th><th>Illustrative score</th><th>Illustrative activation window</th><th>Illustrative band</th><th>Illustrative status</th></tr></thead><tbody id="locationRows"></tbody></table></div>
     </div>
   </div>
 </section>
@@ -901,7 +901,7 @@ dialog[open]{animation:pop .5s var(--ease)}
         .then(r => { if (!r.ok) throw new Error('summary unavailable'); return r.json(); })
         .then(d => {
           const el = document.getElementById('validatedDataStatus');
-          if (el) el.textContent = 'Corrected local-date summary through ' + d.meta.latest_utc_date + ' UTC. ' + d.zone_summary.length + ' provisional zone records for the latest complete year (' + d.latest_complete_year + ').';
+          if (el) el.textContent = 'Corrected local-date summary through ' + d.meta.latest_utc_date + ' UTC. ' + d.zone_summary.length + ' provisional zone records in the source audit, including zones excluded from the interface where 2025 observations are absent; ' + d.latest_complete_year + ' is the latest complete year.';
         })
         .catch(() => {
           const el = document.getElementById('validatedDataStatus');
@@ -1299,7 +1299,7 @@ function csv(file, headers, rows) {
 }
 $('csv').addEventListener('click', () => csv('dublin-retail-allocation-demo.csv', ['Location', 'Score', 'Recommendation', 'Assigned'], alloc.map(x => [x.name, x.score, x.status, x.assigned ? 'Yes' : 'No'])));
 const REPORTS = {
-  footfall: () => ['footfall-sample.csv', ['Hour', 'Illustrative footfall'], FOOT.map(f => [f[0], f[1]])],
+  footfall: () => ['footfall-sample.csv', ['Hour', 'Illustrative footfall sample'], FOOT.map(f => [f[0], f[1]])],
   locations: () => ['locations-sample.csv', ['Location', 'Area', 'Mean daily counter reading primary index (2025)', 'Strict sensitivity index (70% coverage)', 'Strict observed days', 'Primary observed days', 'Mean counter coverage pct', 'Illustrative score', 'Illustrative activation window', 'Illustrative band'], data.map(x => [x[0], x[1], x[2], x[8], x[9], x[6], x[7], x[3], x[4], x[5]])],
   allocation: () => ['allocation-sample.csv', ['Location', 'Score', 'Recommendation', 'Assigned'], alloc.map(x => [x.name, x.score, x.status, x.assigned ? 'Yes' : 'No'])],
   history: () => ['decision-log-sample.csv', ['Date', 'Decision', 'Teams', 'Outcome', 'Status'], H.map(h => [h.t, h.d, h.teams, h.out, h.st])]
