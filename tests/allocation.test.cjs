@@ -6,6 +6,18 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const holidays = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'irish_public_holidays_2020_2027.json'), 'utf8'));
+assert.equal(holidays.coverage_start, '2020-01-01');
+assert.equal(holidays.coverage_end, '2027-12-31');
+assert.equal(holidays.holidays.length, 78, 'Holiday calendar must include all 2020–2027 dates, including the 2022 one-off.');
+assert.equal(new Set(holidays.holidays.map(h => h.date)).size, holidays.holidays.length, 'Holiday dates must be unique.');
+assert.ok(holidays.holidays.every(h => /^\\d{4}-\\d{2}-\\d{2}$/.test(h.date) && Number.isInteger(h.year) && h.date.startsWith(String(h.year))), 'Every holiday must have an ISO date and matching year.');
+assert.ok(holidays.holidays.some(h => h.date === '2022-03-18'), 'The once-off 2022 public holiday must be included.');
+assert.ok(holidays.holidays.some(h => h.date === '2023-02-06' && h.name === "St Brigid's Day"), 'The new annual February public holiday must begin in 2023.');
+assert.ok(!holidays.holidays.some(h => h.name === 'Good Friday'), 'Good Friday must not be classified as a statutory public holiday.');
+assert.ok(html.includes('data/irish_public_holidays_2020_2027.json'), 'Dashboard must load the sourced public holiday calendar.');
+assert.ok(html.includes('Public holiday calendar could not be loaded'), 'Holiday calendar failure must be disclosed rather than silently showing stale dates.');
+
 
 function parseCsvLine(line) {
   const values = []; let value = '', quoted = false;
@@ -142,4 +154,4 @@ assert.equal((html.match(/\$\('apply'\)\.addEventListener\('click'/g) || []).len
 assert.ok(html.includes('AbortController'), 'Weather fetch must have a timeout/failure path.');
 assert.ok(html.includes('loadWeather().then'), 'Refresh control must refresh the weather feed.');
 
-console.log('Cityside regression checks passed: ' + cases.length + ' allocation scenarios, nine-zone integrity, map alignment, and interaction guards.');
+console.log('Cityside regression checks passed: ' + cases.length + ' allocation scenarios, nine-zone integrity, map alignment, public-holiday calendar, and interaction guards.');
