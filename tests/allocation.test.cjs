@@ -24,6 +24,22 @@ assert.equal(ll.length, data.length, 'Map coordinate count must match zone count
 assert.ok(!data.some(row => row[0] === 'Newcomen Bridge'), 'Zero-observation Newcomen Bridge must not appear in the interface.');
 assert.ok(data.every(row => Number.isFinite(row[2]) && Number.isFinite(row[3]) && Number.isFinite(row[8]) && Number.isFinite(row[9])), 'Primary and strict footfall measures and illustrative scores must be numeric.');
 
+const sourceCsv = fs.readFileSync(path.join(__dirname, '..', 'data', 'cityside_zone_latest_year_2025_v2.csv'), 'utf8').trim().split(/\\r?\\n/);
+const sourceHeader = sourceCsv[0].split(',');
+const sourceRows = new Map(sourceCsv.slice(1).map(line => {
+  const values = line.split(',');
+  return [values[sourceHeader.indexOf('zone_name')], values];
+}));
+assert.equal(sourceRows.size, 10, 'Source CSV should retain all ten audit zones.');
+for (const row of data) {
+  const source = sourceRows.get(row[0]);
+  assert.ok(source, 'Displayed zone must exist in the source CSV: ' + row[0]);
+  const close = (actual, column) => Math.abs(Number(actual) - Number(source[sourceHeader.indexOf(column)])) < 0.02;
+  assert.ok(close(row[2], 'mean_daily_counter_reading'), row[0] + ': primary index must match source CSV.');
+  assert.ok(close(row[8], 'strict_mean_daily_counter_reading'), row[0] + ': strict index must match source CSV.');
+  assert.equal(row[9], Number(source[sourceHeader.indexOf('strict_days_with_observations')]), row[0] + ': strict observed days must match source CSV.');
+}
+
 const inlineScripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].filter(match => !/\bsrc\s*=/.test(match[1]));
 assert.ok(inlineScripts.length >= 2, 'Expected inline application scripts.');
 inlineScripts.forEach((match, index) => new vm.Script(match[2], { filename: 'index-inline-' + index + '.js' }));
