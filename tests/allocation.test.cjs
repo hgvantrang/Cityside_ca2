@@ -73,6 +73,11 @@ assert.ok(html.includes('id="budget" type="number" min="0" step="50" value="1500
 assert.ok(html.includes("if (!window.L) { $('mapfail').hidden = false; return; }"), 'Map must degrade gracefully when Leaflet is unavailable.');
 assert.ok(html.includes('Map initialisation failed; keeping the rest of the dashboard available.'), 'Map runtime errors must not stop the rest of the dashboard.');
 assert.ok(html.includes("if (!map || !TILES[k]) return;"), 'Unknown map styles must be ignored safely.');
+assert.ok(html.includes("https://tile.openstreetmap.org/{z}/{x}/{y}.png"), 'Night basemap must use the keyless OpenStreetMap tile endpoint.');
+assert.ok(html.includes("World_Street_Map/MapServer/tile/{z}/{y}/{x}"), 'Street basemap must use the Esri public street tile endpoint.');
+assert.ok(html.includes("World_Imagery/MapServer/tile/{z}/{y}/{x}"), 'Satellite basemap must use the Esri imagery tile endpoint.');
+assert.ok(!html.includes('basemaps.cartocdn.com'), 'Removed Carto endpoints must not regress into the map.');
+assert.ok(html.includes('cityside-night-tiles'), 'Night tile styling must be present.');
 assert.ok(html.includes('Weather response failed structure, timestamp or value validation.'), 'Weather payload must be validated before rendering.');
 assert.ok(html.includes('requestId === wxRequestId'), 'Stale weather requests must not overwrite newer results.');
 assert.ok(html.includes('Weather rendering failed; reverting to the labelled sample state.'), 'Unexpected weather rendering errors must fall back without breaking the dashboard.');
