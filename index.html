@@ -1152,10 +1152,24 @@ let wxNow = null, wxRaw = null;
 const WX_SAMPLE = { temp: 8, feel: null, hum: null, rain: 0.6, wind: 18, gust: 29, dir: null, code: 80, day: true, live: false };
 async function loadWeather() {
   const url = 'https://api.open-meteo.com/v1/forecast?latitude=53.3498&longitude=-6.2603&current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,wind_speed_10m,wind_gusts_10m,wind_direction_10m,is_day&hourly=temperature_2m,precipitation_probability,precipitation,weather_code&daily=sunrise,sunset&timezone=Europe%2FDublin&forecast_days=2&wind_speed_unit=kmh';
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 12000);
   try {
-    const r = await fetch(url); if (!r.ok) throw new Error('HTTP ' + r.status); const j = await r.json(); const c = j.current;
-    wxRaw = j; wxNow = { temp: c.temperature_2m, feel: c.apparent_temperature, hum: c.relative_humidity_2m, rain: c.precipitation, wind: c.wind_speed_10m, gust: c.wind_gusts_10m, dir: c.wind_direction_10m, code: c.weather_code, day: !!c.is_day, live: true };
-  } catch (e) { console.warn('Live weather unavailable, showing labelled sample values.', e); wxRaw = null; wxNow = WX_SAMPLE; }
+    const r = await fetch(url, { signal: controller.signal });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const j = await r.json(), c = j && j.current;
+    const required = ['temperature_2m','apparent_temperature','relative_humidity_2m','precipitation','weather_code','wind_speed_10m','wind_gusts_10m','wind_direction_10m','is_day'];
+    if (!c || required.some(k => !Number.isFinite(Number(c[k]))) || !j.hourly || !Array.isArray(j.hourly.time) || !j.daily || !Array.isArray(j.daily.sunrise) || !Array.isArray(j.daily.sunset)) {
+      throw new Error('The weather response was incomplete or had an unexpected structure.');
+    }
+    wxRaw = j;
+    wxNow = { temp: Number(c.temperature_2m), feel: Number(c.apparent_temperature), hum: Number(c.relative_humidity_2m), rain: Number(c.precipitation), wind: Number(c.wind_speed_10m), gust: Number(c.wind_gusts_10m), dir: Number(c.wind_direction_10m), code: Number(c.weather_code), day: !!c.is_day, live: true };
+  } catch (e) {
+    console.warn('Live weather unavailable; showing explicitly labelled sample values.', e);
+    wxRaw = null; wxNow = WX_SAMPLE;
+  } finally {
+    clearTimeout(timeout);
+  }
   renderWeather();
 }
 function renderWeather() {
@@ -1215,13 +1229,27 @@ function currentSettings(){return{teams:Math.max(0,Math.floor(+$('teams').value|
 function saveSettingsLocal(){try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(currentSettings()));}catch(e){}}
 function loadSettingsLocal(){let v={};try{v=JSON.parse(localStorage.getItem(SETTINGS_KEY)||'{}')||{};}catch(e){}const x={...DEMO_DEFAULTS,...v};Object.entries(x).forEach(([k,v])=>{const el=$(k);if(el)el.value=v;});}
 function calc(teams,budget,threshold,costPerTeam=300,maxPerZone=1,excludedZones='',weatherMode='none'){
- let remain=teams,spent=0;const excluded=new Set(excludedZones.split(',').map(x=>x.trim().toLowerCase()).filter(Boolean));
- return data.map(d=>{const blocked=excluded.has(d[0].toLowerCase()),score=d[3];let assigned=0,status='DEPRIORITISE';
- if(blocked)status='EXCLUDED';else if(score<threshold)status='DEPRIORITISE';else if(weatherMode==='manual')status='HOLD · WEATHER REVIEW';
- else if(remain>0&&costPerTeam===0){assigned=Math.min(maxPerZone,remain);remain-=assigned;status=assigned?'PRIORITISE':'MAINTAIN';}
- else if(remain>0&&spent+costPerTeam<=budget){assigned=Math.min(maxPerZone,remain,Math.floor((budget-spent)/Math.max(costPerTeam,1)));remain-=assigned;spent+=assigned*costPerTeam;status=assigned?'PRIORITISE':'MAINTAIN';}
- else status='MAINTAIN';
- return{name:d[0],score,assigned,status,eligible:!blocked&&score>=threshold};});
+  const capacity=Math.max(0,Math.floor(Number(teams)||0));
+  const funds=Math.max(0,Number(budget)||0);
+  const unitCost=Math.max(0,Number(costPerTeam)||0);
+  const zoneCap=Math.max(1,Math.floor(Number(maxPerZone)||1));
+  const minScore=Number.isFinite(Number(threshold))?Number(threshold):100;
+  const excluded=new Set(String(excludedZones||'').split(',').map(x=>x.trim().toLocaleLowerCase()).filter(Boolean));
+  let remain=capacity,spent=0;
+  return data.map((d,index)=>({d,index})).sort((a,b)=>b.d[3]-a.d[3]||a.index-b.index).map(({d})=>{
+    const blocked=excluded.has(d[0].toLocaleLowerCase()),score=d[3];
+    let assigned=0,status='DEPRIORITISE';
+    if(blocked) status='EXCLUDED';
+    else if(score<minScore) status='DEPRIORITISE';
+    else if(weatherMode==='manual') status='HOLD · WEATHER REVIEW';
+    else {
+      const affordable=unitCost===0?remain:Math.floor((funds-spent)/unitCost);
+      assigned=Math.max(0,Math.min(zoneCap,remain,affordable));
+      remain-=assigned; spent+=assigned*unitCost;
+      status=assigned?'PRIORITISE':'MAINTAIN';
+    }
+    return {name:d[0],score,assigned,status,eligible:!blocked&&score>=minScore};
+  });
 }
 function renderAlloc(){const x=currentSettings(),rows=calc(x.teams,x.budget,x.threshold,x.costPerTeam,x.maxPerZone,x.excludedZones,x.weatherMode),assigned=rows.reduce((a,r)=>a+r.assigned,0),used=assigned*x.costPerTeam;alloc=rows;
  $('teamLabel').textContent=x.teams;$('allocated').textContent=assigned+' / '+x.teams;$('retained').textContent=x.teams-assigned;tween($('used'),used,euro);tween($('left'),x.budget-used,euro);
