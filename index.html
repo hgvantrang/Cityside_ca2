@@ -1204,7 +1204,15 @@ async function loadWeather() {
     }
   } finally {
     clearTimeout(timeout);
-    if (requestId === wxRequestId) { wxController = null; renderWeather(); }
+    if (requestId === wxRequestId) {
+      wxController = null;
+      try { renderWeather(); }
+      catch (e) {
+        console.warn('Weather rendering failed; reverting to the labelled sample state.', e);
+        wxRaw = null; wxNow = WX_SAMPLE;
+        try { renderWeather(); } catch (fallbackError) { console.error('Weather fallback could not render.', fallbackError); }
+      }
+    }
   }
 }
 function renderWeather() {
