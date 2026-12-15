@@ -8,6 +8,7 @@ A static decision-support prototype for exploring pedestrian activity, urban con
 - `index.html` is the production entry point.
 - Lightweight source-derived zone summaries and historical audit downloads are published under `data/`.
 - The browser loads compact summary files rather than the raw hourly analytical dataset.
+- GitHub Actions runs the allocation regression suite before each Pages deployment; the suite checks eight business scenarios and nine-zone/map integrity.
 
 ## Simulated business scenario
 
