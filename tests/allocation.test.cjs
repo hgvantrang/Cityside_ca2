@@ -78,7 +78,7 @@ assert.ok(html.includes("World_Street_Map/MapServer/tile/{z}/{y}/{x}"), 'Street 
 assert.ok(html.includes("World_Imagery/MapServer/tile/{z}/{y}/{x}"), 'Satellite basemap must use the Esri imagery tile endpoint.');
 assert.ok(!html.includes('basemaps.cartocdn.com'), 'Removed Carto endpoints must not regress into the map.');
 assert.ok(html.includes('cityside-night-tiles'), 'Night tile styling must be present.');
-assert.ok(html.includes('DCC / Eco-Visio pedestrian &amp; cycle counters:'), 'API register must disclose the DCC Eco-Visio integration state.');
+assert.ok(html.includes('DCC / Eco-Counter location GeoJSON'), 'API register must disclose the official DCC counter-location source.');
 assert.ok(html.includes('OFFICIAL GEOJSON LOADING'), 'DCC location metadata must expose its live retrieval state.');
 assert.ok(html.includes('DCC_GEOJSON_URL'), 'The official DCC GeoJSON endpoint must be wired into the application.');
 assert.ok(html.includes("geo.type !== 'FeatureCollection'"), 'DCC GeoJSON response must be schema-validated.');
