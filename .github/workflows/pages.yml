@@ -29,10 +29,15 @@ jobs:
         uses: actions/configure-pages@v5
         with:
           enablement: true
+      - name: Prepare public site files
+        run: |
+          mkdir -p _site
+          cp index.html .nojekyll _site/
+          cp -R data _site/
       - name: Upload static site
         uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: _site
           name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Deploy
         id: deployment

@@ -10,6 +10,10 @@ A static decision-support prototype for exploring pedestrian activity, urban con
 - The browser loads compact summary files rather than the raw hourly analytical dataset.
 - GitHub Actions runs the allocation regression suite before each Pages deployment; the suite checks 13 allocation scenarios, source-to-UI metric reconciliation, CSV integrity, unique DOM IDs, map failure handling, weather payload validation and interaction guards.
 
+## Local Eco-Counter traffic
+
+Set `ECO_COUNTER_API_KEY` in the ignored `.env.local` file and run `python server.py`. Open http://127.0.0.1:8765 and select a counting site under Settings. The local server reads the key on each API request. The panel shows the latest available aggregate count from the week of the site's last observation, with its UTC timestamp. It refreshes every 15 minutes while the page is visible. This local connection is separate from the public GitHub Pages deployment and the historical zone summaries.
+
 ## Simulated business scenario
 
 The allocation interface includes editable business assumptions: available activation teams, total budget (EUR), cost per team, maximum teams per zone, minimum opportunity-score threshold, activation type, excluded zones and an optional manual weather-review hold.
