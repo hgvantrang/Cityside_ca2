@@ -1,0 +1,239 @@
+year,counter_metadata_id,counter_location,match_status,completeness_pct,source_rows,valid_timestamps,duplicate_timestamp_rows,source_file
+2020,1,Henry Street,NO MATCH,0.0,8784,8784,0,jan-dec-2020-ped-data.csv
+2020,2,O'Connell St Outside Clerys,NO MATCH,0.0,8784,8784,0,jan-dec-2020-ped-data.csv
+2020,3,Mary Street,NO MATCH,0.0,8784,8784,0,jan-dec-2020-ped-data.csv
+2020,4,Capel Street,NO MATCH,0.0,8784,8784,0,jan-dec-2020-ped-data.csv
+2020,5,Aston Quay,NO MATCH,0.0,8784,8784,0,jan-dec-2020-ped-data.csv
+2020,6,Grafton Street @ CompuB,MATCH,99.99,8784,8784,0,jan-dec-2020-ped-data.csv
+2020,7,Talbot Street North,NO MATCH,0.0,8784,8784,0,jan-dec-2020-ped-data.csv
+2020,8,"Doilier Street, Burgh Quay",NO MATCH,0.0,8784,8784,0,jan-dec-2020-ped-data.csv
+2020,9,Dame Street,NO MATCH,0.0,8784,8784,0,jan-dec-2020-ped-data.csv
+2020,10,Talbot Street South,NO MATCH,0.0,8784,8784,0,jan-dec-2020-ped-data.csv
+2020,11,"O'Connell St, Parnell St @ AIB",MATCH,99.99,8784,8784,0,jan-dec-2020-ped-data.csv
+2020,12,Grafton Street / Nassau Street / Suffolk Street,MATCH,99.99,8784,8784,0,jan-dec-2020-ped-data.csv
+2020,13,"College Green, Bank Of Ireland",MATCH,99.99,8784,8784,0,jan-dec-2020-ped-data.csv
+2020,14,O'Connell St Outside Pennys,NO MATCH,0.0,8784,8784,0,jan-dec-2020-ped-data.csv
+2020,15,Grafton Street,NO MATCH,0.0,8784,8784,0,jan-dec-2020-ped-data.csv
+2020,16,Westmoreland Street East,NO MATCH,0.0,8784,8784,0,jan-dec-2020-ped-data.csv
+2020,17,Dawson Street,NO MATCH,0.0,8784,8784,0,jan-dec-2020-ped-data.csv
+2020,18,Liffey Street,NO MATCH,0.0,8784,8784,0,jan-dec-2020-ped-data.csv
+2020,19,Westmoreland Street West,NO MATCH,0.0,8784,8784,0,jan-dec-2020-ped-data.csv
+2020,20,College Green @ Church Lane,MATCH,99.99,8784,8784,0,jan-dec-2020-ped-data.csv
+2020,21,College Green - Dame St Side,NO MATCH,0.0,8784,8784,0,jan-dec-2020-ped-data.csv
+2020,22,Bachelors Walk,NO MATCH,0.0,8784,8784,0,jan-dec-2020-ped-data.csv
+2020,23,Baggot st lower/Wilton tce inbound,NO MATCH,0.0,8784,8784,0,jan-dec-2020-ped-data.csv
+2020,24,Baggot st upper/Mespil rd/Bank,NO MATCH,0.0,8784,8784,0,jan-dec-2020-ped-data.csv
+2020,25,Grand Canal st upp/Clanwilliam place,NO MATCH,0.0,8784,8784,0,jan-dec-2020-ped-data.csv
+2020,26,Grand Canal st upp/Clanwilliam place/Google,NO MATCH,0.0,8784,8784,0,jan-dec-2020-ped-data.csv
+2020,27,Newcomen Bridge/Charleville mall inbound,NO MATCH,0.0,8784,8784,0,jan-dec-2020-ped-data.csv
+2020,28,Newcomen Bridge/Charleville mall outbound,NO MATCH,0.0,8784,8784,0,jan-dec-2020-ped-data.csv
+2020,29,North Wall Quay/Samuel Beckett bridge East,NO MATCH,0.0,8784,8784,0,jan-dec-2020-ped-data.csv
+2020,30,North Wall Quay/Samuel Beckett bridge West,NO MATCH,0.0,8784,8784,0,jan-dec-2020-ped-data.csv
+2020,31,Phibsborough Rd/Enniskerry Road,NO MATCH,0.0,8784,8784,0,jan-dec-2020-ped-data.csv
+2020,32,Phibsborough Rd/Munster St (Removed due to Overcounting),NO MATCH,0.0,8784,8784,0,jan-dec-2020-ped-data.csv
+2020,33,Richmond st south/Portabello Harbour inbound,NO MATCH,0.0,8784,8784,0,jan-dec-2020-ped-data.csv
+2020,34,Richmond st south/Portabello Harbour outbound,NO MATCH,0.0,8784,8784,0,jan-dec-2020-ped-data.csv
+2021,1,Henry Street,MATCH,99.99,8760,8760,0,2021-jan-dec-dcc-footfall.csv
+2021,2,O'Connell St Outside Clerys,MATCH,99.99,8760,8760,0,2021-jan-dec-dcc-footfall.csv
+2021,3,Mary Street,MATCH,51.23,8760,8760,0,2021-jan-dec-dcc-footfall.csv
+2021,4,Capel Street,MATCH,51.23,8760,8760,0,2021-jan-dec-dcc-footfall.csv
+2021,5,Aston Quay,MATCH,31.92,8760,8760,0,2021-jan-dec-dcc-footfall.csv
+2021,6,Grafton Street @ CompuB,MATCH,99.68,8760,8760,0,2021-jan-dec-dcc-footfall.csv
+2021,7,Talbot Street North,MATCH,99.99,8760,8760,0,2021-jan-dec-dcc-footfall.csv
+2021,8,"Doilier Street, Burgh Quay",MATCH,99.99,8760,8760,0,2021-jan-dec-dcc-footfall.csv
+2021,9,Dame Street,MATCH,51.23,8760,8760,0,2021-jan-dec-dcc-footfall.csv
+2021,10,Talbot Street South,MATCH,95.34,8760,8760,0,2021-jan-dec-dcc-footfall.csv
+2021,11,"O'Connell St, Parnell St @ AIB",MATCH,99.99,8760,8760,0,2021-jan-dec-dcc-footfall.csv
+2021,12,Grafton Street / Nassau Street / Suffolk Street,MATCH,99.99,8760,8760,0,2021-jan-dec-dcc-footfall.csv
+2021,13,"College Green, Bank Of Ireland",MATCH,99.99,8760,8760,0,2021-jan-dec-dcc-footfall.csv
+2021,14,O'Connell St Outside Pennys,MATCH,41.55,8760,8760,0,2021-jan-dec-dcc-footfall.csv
+2021,15,Grafton Street,MATCH,99.89,8760,8760,0,2021-jan-dec-dcc-footfall.csv
+2021,16,Westmoreland Street East,MATCH,99.99,8760,8760,0,2021-jan-dec-dcc-footfall.csv
+2021,17,Dawson Street,NO MATCH,0.0,8760,8760,0,2021-jan-dec-dcc-footfall.csv
+2021,18,Liffey Street,MATCH,63.55,8760,8760,0,2021-jan-dec-dcc-footfall.csv
+2021,19,Westmoreland Street West,MATCH,99.99,8760,8760,0,2021-jan-dec-dcc-footfall.csv
+2021,20,College Green @ Church Lane,MATCH,99.99,8760,8760,0,2021-jan-dec-dcc-footfall.csv
+2021,21,College Green - Dame St Side,MATCH,99.99,8760,8760,0,2021-jan-dec-dcc-footfall.csv
+2021,22,Bachelors Walk,MATCH,99.99,8760,8760,0,2021-jan-dec-dcc-footfall.csv
+2021,23,Baggot st lower/Wilton tce inbound,MATCH,99.9,8760,8760,0,2021-jan-dec-dcc-footfall.csv
+2021,24,Baggot st upper/Mespil rd/Bank,MATCH,99.9,8760,8760,0,2021-jan-dec-dcc-footfall.csv
+2021,25,Grand Canal st upp/Clanwilliam place,MATCH,99.89,8760,8760,0,2021-jan-dec-dcc-footfall.csv
+2021,26,Grand Canal st upp/Clanwilliam place/Google,MATCH,99.83,8760,8760,0,2021-jan-dec-dcc-footfall.csv
+2021,27,Newcomen Bridge/Charleville mall inbound,MATCH,99.85,8760,8760,0,2021-jan-dec-dcc-footfall.csv
+2021,28,Newcomen Bridge/Charleville mall outbound,MATCH,99.84,8760,8760,0,2021-jan-dec-dcc-footfall.csv
+2021,29,North Wall Quay/Samuel Beckett bridge East,MATCH,99.99,8760,8760,0,2021-jan-dec-dcc-footfall.csv
+2021,30,North Wall Quay/Samuel Beckett bridge West,MATCH,99.99,8760,8760,0,2021-jan-dec-dcc-footfall.csv
+2021,31,Phibsborough Rd/Enniskerry Road,MATCH,99.99,8760,8760,0,2021-jan-dec-dcc-footfall.csv
+2021,32,Phibsborough Rd/Munster St (Removed due to Overcounting),MATCH,51.03,8760,8760,0,2021-jan-dec-dcc-footfall.csv
+2021,33,Richmond st south/Portabello Harbour inbound,MATCH,99.9,8760,8760,0,2021-jan-dec-dcc-footfall.csv
+2021,34,Richmond st south/Portabello Harbour outbound,MATCH,99.91,8760,8760,0,2021-jan-dec-dcc-footfall.csv
+2022,1,Henry Street,MATCH,99.91,8760,8760,2,pedestrian-counts-2022.csv
+2022,2,O'Connell St Outside Clerys,MATCH,99.87,8760,8760,2,pedestrian-counts-2022.csv
+2022,3,Mary Street,MATCH,99.99,8760,8760,2,pedestrian-counts-2022.csv
+2022,4,Capel Street,MATCH,99.99,8760,8760,2,pedestrian-counts-2022.csv
+2022,5,Aston Quay,MATCH,52.6,8760,8760,2,pedestrian-counts-2022.csv
+2022,6,Grafton Street @ CompuB,MATCH,98.45,8760,8760,2,pedestrian-counts-2022.csv
+2022,7,Talbot Street North,MATCH,99.68,8760,8760,2,pedestrian-counts-2022.csv
+2022,8,"Doilier Street, Burgh Quay",MATCH,98.0,8760,8760,2,pedestrian-counts-2022.csv
+2022,9,Dame Street,MATCH,99.99,8760,8760,2,pedestrian-counts-2022.csv
+2022,10,Talbot Street South,MATCH,99.36,8760,8760,2,pedestrian-counts-2022.csv
+2022,11,"O'Connell St, Parnell St @ AIB",MATCH,99.99,8760,8760,2,pedestrian-counts-2022.csv
+2022,12,Grafton Street / Nassau Street / Suffolk Street,MATCH,99.68,8760,8760,2,pedestrian-counts-2022.csv
+2022,13,"College Green, Bank Of Ireland",MATCH,99.99,8760,8760,2,pedestrian-counts-2022.csv
+2022,14,O'Connell St Outside Pennys,MATCH,0.0,8760,8760,2,pedestrian-counts-2022.csv
+2022,15,Grafton Street,NO MATCH,0.0,8760,8760,2,pedestrian-counts-2022.csv
+2022,16,Westmoreland Street East,MATCH,99.93,8760,8760,2,pedestrian-counts-2022.csv
+2022,17,Dawson Street,NO MATCH,0.0,8760,8760,2,pedestrian-counts-2022.csv
+2022,18,Liffey Street,MATCH,52.6,8760,8760,2,pedestrian-counts-2022.csv
+2022,19,Westmoreland Street West,MATCH,89.36,8760,8760,2,pedestrian-counts-2022.csv
+2022,20,College Green @ Church Lane,MATCH,99.99,8760,8760,2,pedestrian-counts-2022.csv
+2022,21,College Green - Dame St Side,MATCH,98.62,8760,8760,2,pedestrian-counts-2022.csv
+2022,22,Bachelors Walk,MATCH,99.99,8760,8760,2,pedestrian-counts-2022.csv
+2022,23,Baggot st lower/Wilton tce inbound,MATCH,99.99,8760,8760,2,pedestrian-counts-2022.csv
+2022,24,Baggot st upper/Mespil rd/Bank,MATCH,99.99,8760,8760,2,pedestrian-counts-2022.csv
+2022,25,Grand Canal st upp/Clanwilliam place,MATCH,99.99,8760,8760,2,pedestrian-counts-2022.csv
+2022,26,Grand Canal st upp/Clanwilliam place/Google,MATCH,99.99,8760,8760,2,pedestrian-counts-2022.csv
+2022,27,Newcomen Bridge/Charleville mall inbound,MATCH,99.99,8760,8760,2,pedestrian-counts-2022.csv
+2022,28,Newcomen Bridge/Charleville mall outbound,MATCH,99.99,8760,8760,2,pedestrian-counts-2022.csv
+2022,29,North Wall Quay/Samuel Beckett bridge East,MATCH,99.99,8760,8760,2,pedestrian-counts-2022.csv
+2022,30,North Wall Quay/Samuel Beckett bridge West,MATCH,99.99,8760,8760,2,pedestrian-counts-2022.csv
+2022,31,Phibsborough Rd/Enniskerry Road,MATCH,99.99,8760,8760,2,pedestrian-counts-2022.csv
+2022,32,Phibsborough Rd/Munster St (Removed due to Overcounting),MATCH,78.34,8760,8760,2,pedestrian-counts-2022.csv
+2022,33,Richmond st south/Portabello Harbour inbound,MATCH,99.99,8760,8760,2,pedestrian-counts-2022.csv
+2022,34,Richmond st south/Portabello Harbour outbound,MATCH,99.99,8760,8760,2,pedestrian-counts-2022.csv
+2023,1,Henry Street,MATCH,83.6,8760,8760,2,pedestrian-counts-1-jan-31-december-2023.csv
+2023,2,O'Connell St Outside Clerys,MATCH,99.99,8760,8760,2,pedestrian-counts-1-jan-31-december-2023.csv
+2023,3,Mary Street,MATCH,99.99,8760,8760,2,pedestrian-counts-1-jan-31-december-2023.csv
+2023,4,Capel Street,MATCH,99.99,8760,8760,2,pedestrian-counts-1-jan-31-december-2023.csv
+2023,5,Aston Quay,MATCH,99.99,8760,8760,2,pedestrian-counts-1-jan-31-december-2023.csv
+2023,6,Grafton Street @ CompuB,MATCH,99.92,8760,8760,2,pedestrian-counts-1-jan-31-december-2023.csv
+2023,7,Talbot Street North,MATCH,76.84,8760,8760,2,pedestrian-counts-1-jan-31-december-2023.csv
+2023,8,"Doilier Street, Burgh Quay",MATCH,99.99,8760,8760,2,pedestrian-counts-1-jan-31-december-2023.csv
+2023,9,Dame Street,MATCH,99.99,8760,8760,2,pedestrian-counts-1-jan-31-december-2023.csv
+2023,10,Talbot Street South,MATCH,5.59,8760,8760,2,pedestrian-counts-1-jan-31-december-2023.csv
+2023,11,"O'Connell St, Parnell St @ AIB",MATCH,80.01,8760,8760,2,pedestrian-counts-1-jan-31-december-2023.csv
+2023,12,Grafton Street / Nassau Street / Suffolk Street,MATCH,98.45,8760,8760,2,pedestrian-counts-1-jan-31-december-2023.csv
+2023,13,"College Green, Bank Of Ireland",MATCH,99.37,8760,8760,2,pedestrian-counts-1-jan-31-december-2023.csv
+2023,14,O'Connell St Outside Pennys,MATCH,70.02,8760,8760,2,pedestrian-counts-1-jan-31-december-2023.csv
+2023,15,Grafton Street,MATCH,99.99,8760,8760,2,pedestrian-counts-1-jan-31-december-2023.csv
+2023,16,Westmoreland Street East,MATCH,72.32,8760,8760,2,pedestrian-counts-1-jan-31-december-2023.csv
+2023,17,Dawson Street,MATCH,3.29,8760,8760,2,pedestrian-counts-1-jan-31-december-2023.csv
+2023,18,Liffey Street,MATCH,99.99,8760,8760,2,pedestrian-counts-1-jan-31-december-2023.csv
+2023,19,Westmoreland Street West,MATCH,29.58,8760,8760,2,pedestrian-counts-1-jan-31-december-2023.csv
+2023,20,College Green @ Church Lane,MATCH,80.32,8760,8760,2,pedestrian-counts-1-jan-31-december-2023.csv
+2023,21,College Green - Dame St Side,MATCH,99.99,8760,8760,2,pedestrian-counts-1-jan-31-december-2023.csv
+2023,22,Bachelors Walk,MATCH,84.43,8760,8760,2,pedestrian-counts-1-jan-31-december-2023.csv
+2023,23,Baggot st lower/Wilton tce inbound,MATCH,99.99,8760,8760,2,pedestrian-counts-1-jan-31-december-2023.csv
+2023,24,Baggot st upper/Mespil rd/Bank,MATCH,99.99,8760,8760,2,pedestrian-counts-1-jan-31-december-2023.csv
+2023,25,Grand Canal st upp/Clanwilliam place,MATCH,99.99,8760,8760,2,pedestrian-counts-1-jan-31-december-2023.csv
+2023,26,Grand Canal st upp/Clanwilliam place/Google,MATCH,99.99,8760,8760,2,pedestrian-counts-1-jan-31-december-2023.csv
+2023,27,Newcomen Bridge/Charleville mall inbound,MATCH,20.27,8760,8760,2,pedestrian-counts-1-jan-31-december-2023.csv
+2023,28,Newcomen Bridge/Charleville mall outbound,MATCH,20.27,8760,8760,2,pedestrian-counts-1-jan-31-december-2023.csv
+2023,29,North Wall Quay/Samuel Beckett bridge East,MATCH,99.99,8760,8760,2,pedestrian-counts-1-jan-31-december-2023.csv
+2023,30,North Wall Quay/Samuel Beckett bridge West,MATCH,99.99,8760,8760,2,pedestrian-counts-1-jan-31-december-2023.csv
+2023,31,Phibsborough Rd/Enniskerry Road,MATCH,99.99,8760,8760,2,pedestrian-counts-1-jan-31-december-2023.csv
+2023,32,Phibsborough Rd/Munster St (Removed due to Overcounting),MATCH,0.0,8760,8760,2,pedestrian-counts-1-jan-31-december-2023.csv
+2023,33,Richmond st south/Portabello Harbour inbound,MATCH,99.99,8760,8760,2,pedestrian-counts-1-jan-31-december-2023.csv
+2023,34,Richmond st south/Portabello Harbour outbound,MATCH,99.99,8760,8760,2,pedestrian-counts-1-jan-31-december-2023.csv
+2024,1,Henry Street,MATCH,99.99,8784,8784,2,pedestrian-counts-1-jan-31-december-2024.csv
+2024,2,O'Connell St Outside Clerys,MATCH,33.22,8784,8784,2,pedestrian-counts-1-jan-31-december-2024.csv
+2024,3,Mary Street,MATCH,99.99,8784,8784,2,pedestrian-counts-1-jan-31-december-2024.csv
+2024,4,Capel Street,MATCH,99.99,8784,8784,2,pedestrian-counts-1-jan-31-december-2024.csv
+2024,5,Aston Quay,MATCH,99.99,8784,8784,2,pedestrian-counts-1-jan-31-december-2024.csv
+2024,6,Grafton Street @ CompuB,MATCH,99.99,8784,8784,2,pedestrian-counts-1-jan-31-december-2024.csv
+2024,7,Talbot Street North,MATCH,90.56,8784,8784,2,pedestrian-counts-1-jan-31-december-2024.csv
+2024,8,"Doilier Street, Burgh Quay",MATCH,55.86,8784,8784,2,pedestrian-counts-1-jan-31-december-2024.csv
+2024,9,Dame Street,MATCH,71.12,8784,8784,2,pedestrian-counts-1-jan-31-december-2024.csv
+2024,10,Talbot Street South,MATCH,48.16,8784,8784,2,pedestrian-counts-1-jan-31-december-2024.csv
+2024,11,"O'Connell St, Parnell St @ AIB",MATCH,99.99,8784,8784,2,pedestrian-counts-1-jan-31-december-2024.csv
+2024,12,Grafton Street / Nassau Street / Suffolk Street,MATCH,99.99,8784,8784,2,pedestrian-counts-1-jan-31-december-2024.csv
+2024,13,"College Green, Bank Of Ireland",MATCH,99.99,8784,8784,2,pedestrian-counts-1-jan-31-december-2024.csv
+2024,14,O'Connell St Outside Pennys,MATCH,35.26,8784,8784,2,pedestrian-counts-1-jan-31-december-2024.csv
+2024,15,Grafton Street,MATCH,99.99,8784,8784,2,pedestrian-counts-1-jan-31-december-2024.csv
+2024,16,Westmoreland Street East,MATCH,0.0,8784,8784,2,pedestrian-counts-1-jan-31-december-2024.csv
+2024,17,Dawson Street,MATCH,0.0,8784,8784,2,pedestrian-counts-1-jan-31-december-2024.csv
+2024,18,Liffey Street,MATCH,43.01,8784,8784,2,pedestrian-counts-1-jan-31-december-2024.csv
+2024,19,Westmoreland Street West,MATCH,99.99,8784,8784,2,pedestrian-counts-1-jan-31-december-2024.csv
+2024,20,College Green @ Church Lane,MATCH,99.99,8784,8784,2,pedestrian-counts-1-jan-31-december-2024.csv
+2024,21,College Green - Dame St Side,MATCH,99.99,8784,8784,2,pedestrian-counts-1-jan-31-december-2024.csv
+2024,22,Bachelors Walk,MATCH,99.99,8784,8784,2,pedestrian-counts-1-jan-31-december-2024.csv
+2024,23,Baggot st lower/Wilton tce inbound,MATCH,86.29,8784,8784,2,pedestrian-counts-1-jan-31-december-2024.csv
+2024,24,Baggot st upper/Mespil rd/Bank,MATCH,99.99,8784,8784,2,pedestrian-counts-1-jan-31-december-2024.csv
+2024,25,Grand Canal st upp/Clanwilliam place,MATCH,99.99,8784,8784,2,pedestrian-counts-1-jan-31-december-2024.csv
+2024,26,Grand Canal st upp/Clanwilliam place/Google,MATCH,99.99,8784,8784,2,pedestrian-counts-1-jan-31-december-2024.csv
+2024,27,Newcomen Bridge/Charleville mall inbound,MATCH,0.0,8784,8784,2,pedestrian-counts-1-jan-31-december-2024.csv
+2024,28,Newcomen Bridge/Charleville mall outbound,MATCH,0.0,8784,8784,2,pedestrian-counts-1-jan-31-december-2024.csv
+2024,29,North Wall Quay/Samuel Beckett bridge East,MATCH,99.99,8784,8784,2,pedestrian-counts-1-jan-31-december-2024.csv
+2024,30,North Wall Quay/Samuel Beckett bridge West,MATCH,99.99,8784,8784,2,pedestrian-counts-1-jan-31-december-2024.csv
+2024,31,Phibsborough Rd/Enniskerry Road,MATCH,99.99,8784,8784,2,pedestrian-counts-1-jan-31-december-2024.csv
+2024,32,Phibsborough Rd/Munster St (Removed due to Overcounting),MATCH,0.0,8784,8784,2,pedestrian-counts-1-jan-31-december-2024.csv
+2024,33,Richmond st south/Portabello Harbour inbound,MATCH,99.99,8784,8784,2,pedestrian-counts-1-jan-31-december-2024.csv
+2024,34,Richmond st south/Portabello Harbour outbound,MATCH,99.99,8784,8784,2,pedestrian-counts-1-jan-31-december-2024.csv
+2025,1,Henry Street,MATCH,99.99,8760,8760,2,pedestrian-counts-1-jan-31-december-2025.csv
+2025,2,O'Connell St Outside Clerys,MATCH,40.26,8760,8760,2,pedestrian-counts-1-jan-31-december-2025.csv
+2025,3,Mary Street,MATCH,99.99,8760,8760,2,pedestrian-counts-1-jan-31-december-2025.csv
+2025,4,Capel Street,MATCH,99.99,8760,8760,2,pedestrian-counts-1-jan-31-december-2025.csv
+2025,5,Aston Quay,MATCH,99.99,8760,8760,2,pedestrian-counts-1-jan-31-december-2025.csv
+2025,6,Grafton Street @ CompuB,MATCH,98.86,8760,8760,2,pedestrian-counts-1-jan-31-december-2025.csv
+2025,7,Talbot Street North,MATCH,0.0,8760,8760,2,pedestrian-counts-1-jan-31-december-2025.csv
+2025,8,"Doilier Street, Burgh Quay",MATCH,99.99,8760,8760,2,pedestrian-counts-1-jan-31-december-2025.csv
+2025,9,Dame Street,MATCH,0.0,8760,8760,2,pedestrian-counts-1-jan-31-december-2025.csv
+2025,10,Talbot Street South,MATCH,99.99,8760,8760,2,pedestrian-counts-1-jan-31-december-2025.csv
+2025,11,"O'Connell St, Parnell St @ AIB",MATCH,99.99,8760,8760,2,pedestrian-counts-1-jan-31-december-2025.csv
+2025,12,Grafton Street / Nassau Street / Suffolk Street,MATCH,35.83,8760,8760,2,pedestrian-counts-1-jan-31-december-2025.csv
+2025,13,"College Green, Bank Of Ireland",MATCH,73.14,8760,8760,2,pedestrian-counts-1-jan-31-december-2025.csv
+2025,14,O'Connell St Outside Pennys,MATCH,5.07,8760,8760,2,pedestrian-counts-1-jan-31-december-2025.csv
+2025,15,Grafton Street,MATCH,92.87,8760,8760,2,pedestrian-counts-1-jan-31-december-2025.csv
+2025,16,Westmoreland Street East,MATCH,0.0,8760,8760,2,pedestrian-counts-1-jan-31-december-2025.csv
+2025,17,Dawson Street,MATCH,0.0,8760,8760,2,pedestrian-counts-1-jan-31-december-2025.csv
+2025,18,Liffey Street,MATCH,90.67,8760,8760,2,pedestrian-counts-1-jan-31-december-2025.csv
+2025,19,Westmoreland Street West,MATCH,99.99,8760,8760,2,pedestrian-counts-1-jan-31-december-2025.csv
+2025,20,College Green @ Church Lane,MATCH,99.99,8760,8760,2,pedestrian-counts-1-jan-31-december-2025.csv
+2025,21,College Green - Dame St Side,MATCH,43.5,8760,8760,2,pedestrian-counts-1-jan-31-december-2025.csv
+2025,22,Bachelors Walk,MATCH,99.99,8760,8760,2,pedestrian-counts-1-jan-31-december-2025.csv
+2025,23,Baggot st lower/Wilton tce inbound,MATCH,0.0,8760,8760,2,pedestrian-counts-1-jan-31-december-2025.csv
+2025,24,Baggot st upper/Mespil rd/Bank,MATCH,48.77,8760,8760,2,pedestrian-counts-1-jan-31-december-2025.csv
+2025,25,Grand Canal st upp/Clanwilliam place,MATCH,99.99,8760,8760,2,pedestrian-counts-1-jan-31-december-2025.csv
+2025,26,Grand Canal st upp/Clanwilliam place/Google,MATCH,99.99,8760,8760,2,pedestrian-counts-1-jan-31-december-2025.csv
+2025,27,Newcomen Bridge/Charleville mall inbound,MATCH,0.0,8760,8760,2,pedestrian-counts-1-jan-31-december-2025.csv
+2025,28,Newcomen Bridge/Charleville mall outbound,MATCH,0.0,8760,8760,2,pedestrian-counts-1-jan-31-december-2025.csv
+2025,29,North Wall Quay/Samuel Beckett bridge East,MATCH,8.49,8760,8760,2,pedestrian-counts-1-jan-31-december-2025.csv
+2025,30,North Wall Quay/Samuel Beckett bridge West,MATCH,99.99,8760,8760,2,pedestrian-counts-1-jan-31-december-2025.csv
+2025,31,Phibsborough Rd/Enniskerry Road,MATCH,99.99,8760,8760,2,pedestrian-counts-1-jan-31-december-2025.csv
+2025,32,Phibsborough Rd/Munster St (Removed due to Overcounting),MATCH,0.0,8760,8760,2,pedestrian-counts-1-jan-31-december-2025.csv
+2025,33,Richmond st south/Portabello Harbour inbound,MATCH,99.99,8760,8760,2,pedestrian-counts-1-jan-31-december-2025.csv
+2025,34,Richmond st south/Portabello Harbour outbound,MATCH,99.99,8760,8760,2,pedestrian-counts-1-jan-31-december-2025.csv
+2026,1,Henry Street,MATCH,59.29,7656,7656,2,pedestrian-counts-1-jan-2-nov-2026.csv
+2026,2,O'Connell St Outside Clerys,MATCH,13.01,7656,7656,2,pedestrian-counts-1-jan-2-nov-2026.csv
+2026,3,Mary Street,MATCH,99.99,7656,7656,2,pedestrian-counts-1-jan-2-nov-2026.csv
+2026,4,Capel Street,MATCH,99.99,7656,7656,2,pedestrian-counts-1-jan-2-nov-2026.csv
+2026,5,Aston Quay,MATCH,99.99,7656,7656,2,pedestrian-counts-1-jan-2-nov-2026.csv
+2026,6,Grafton Street @ CompuB,MATCH,99.66,7656,7656,2,pedestrian-counts-1-jan-2-nov-2026.csv
+2026,7,Talbot Street North,MATCH,12.04,7656,7656,2,pedestrian-counts-1-jan-2-nov-2026.csv
+2026,8,"Doilier Street, Burgh Quay",MATCH,58.92,7656,7656,2,pedestrian-counts-1-jan-2-nov-2026.csv
+2026,9,Dame Street,MATCH,12.96,7656,7656,2,pedestrian-counts-1-jan-2-nov-2026.csv
+2026,10,Talbot Street South,MATCH,84.33,7656,7656,2,pedestrian-counts-1-jan-2-nov-2026.csv
+2026,11,"O'Connell St, Parnell St @ AIB",MATCH,99.99,7656,7656,2,pedestrian-counts-1-jan-2-nov-2026.csv
+2026,12,Grafton Street / Nassau Street / Suffolk Street,MATCH,18.35,7656,7656,2,pedestrian-counts-1-jan-2-nov-2026.csv
+2026,13,"College Green, Bank Of Ireland",MATCH,12.02,7656,7656,2,pedestrian-counts-1-jan-2-nov-2026.csv
+2026,14,O'Connell St Outside Pennys,MATCH,13.02,7656,7656,2,pedestrian-counts-1-jan-2-nov-2026.csv
+2026,15,Grafton Street,MATCH,12.68,7656,7656,2,pedestrian-counts-1-jan-2-nov-2026.csv
+2026,16,Westmoreland Street East,MATCH,0.0,7656,7656,2,pedestrian-counts-1-jan-2-nov-2026.csv
+2026,17,Dawson Street,MATCH,13.0,7656,7656,2,pedestrian-counts-1-jan-2-nov-2026.csv
+2026,18,Liffey Street,MATCH,13.01,7656,7656,2,pedestrian-counts-1-jan-2-nov-2026.csv
+2026,19,Westmoreland Street West,MATCH,55.69,7656,7656,2,pedestrian-counts-1-jan-2-nov-2026.csv
+2026,20,College Green @ Church Lane,MATCH,99.99,7656,7656,2,pedestrian-counts-1-jan-2-nov-2026.csv
+2026,21,College Green - Dame St Side,MATCH,13.02,7656,7656,2,pedestrian-counts-1-jan-2-nov-2026.csv
+2026,22,Bachelors Walk,MATCH,9.57,7656,7656,2,pedestrian-counts-1-jan-2-nov-2026.csv
+2026,23,Baggot st lower/Wilton tce inbound,MATCH,0.0,7656,7656,2,pedestrian-counts-1-jan-2-nov-2026.csv
+2026,24,Baggot st upper/Mespil rd/Bank,MATCH,99.83,7656,7656,2,pedestrian-counts-1-jan-2-nov-2026.csv
+2026,25,Grand Canal st upp/Clanwilliam place,MATCH,91.21,7656,7656,2,pedestrian-counts-1-jan-2-nov-2026.csv
+2026,26,Grand Canal st upp/Clanwilliam place/Google,MATCH,99.99,7656,7656,2,pedestrian-counts-1-jan-2-nov-2026.csv
+2026,27,Newcomen Bridge/Charleville mall inbound,MATCH,0.0,7656,7656,2,pedestrian-counts-1-jan-2-nov-2026.csv
+2026,28,Newcomen Bridge/Charleville mall outbound,MATCH,0.0,7656,7656,2,pedestrian-counts-1-jan-2-nov-2026.csv
+2026,29,North Wall Quay/Samuel Beckett bridge East,MATCH,0.0,7656,7656,2,pedestrian-counts-1-jan-2-nov-2026.csv
+2026,30,North Wall Quay/Samuel Beckett bridge West,MATCH,5.33,7656,7656,2,pedestrian-counts-1-jan-2-nov-2026.csv
+2026,31,Phibsborough Rd/Enniskerry Road,MATCH,95.0,7656,7656,2,pedestrian-counts-1-jan-2-nov-2026.csv
+2026,32,Phibsborough Rd/Munster St (Removed due to Overcounting),MATCH,0.0,7656,7656,2,pedestrian-counts-1-jan-2-nov-2026.csv
+2026,33,Richmond st south/Portabello Harbour inbound,MATCH,99.99,7656,7656,2,pedestrian-counts-1-jan-2-nov-2026.csv
+2026,34,Richmond st south/Portabello Harbour outbound,MATCH,72.11,7656,7656,2,pedestrian-counts-1-jan-2-nov-2026.csv
