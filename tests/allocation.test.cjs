@@ -49,7 +49,6 @@ assert.equal(audit.observed_days_2025['Baggot Street Corridor'], 179, 'Baggot pa
 assert.ok(html.includes('2025 mean daily counter readings'), 'Location table must label the metric as daily, not hourly.');
 assert.ok(html.includes('Strict sensitivity index · 70% counter coverage'), 'Zone detail must expose strict coverage sensitivity.');
 assert.ok(html.includes('Sample · live feed unavailable'), 'Weather fallback must be visibly labelled.');
-}
 
 const inlineScripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].filter(match => !/\bsrc\s*=/.test(match[1]));
 assert.ok(inlineScripts.length >= 2, 'Expected inline application scripts.');
