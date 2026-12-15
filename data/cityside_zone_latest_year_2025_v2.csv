@@ -1,0 +1,11 @@
+zone_id,zone_name,year,mean_daily_counter_reading,median_daily_counter_reading,days_with_observations,mean_counters_reporting,mean_zone_coverage_pct,strict_mean_daily_counter_reading,strict_days_with_observations,mean_temp_c,total_rain_mm
+ZONE_01,North Retail Core,2025,416.4507,387.3889,365,3.4534,57.5570,329.6815,365,11.0725,828.7
+ZONE_02,West Retail Core,2025,586.4007,572.6389,365,2.9068,96.8949,605.2622,365,11.0725,828.7
+ZONE_03,Central Liffey & College Green,2025,593.3287,604.3125,365,6.1666,68.5206,426.9019,365,11.0725,828.7
+ZONE_04,Grafton & South Retail Core,2025,1255.1900,1222.2708,365,2.2758,75.8634,1258.2650,364,11.0725,828.7
+ZONE_05,Baggot Street Corridor,2025,3617.3434,3527.3750,179,0.4877,24.3863,3617.3434,179,11.0725,828.7
+ZONE_06,Grand Canal Street,2025,187.8739,133.3125,365,2.0000,100.0000,187.8739,365,11.0725,828.7
+ZONE_07A,Newcomen Bridge,2025,,,,0,0.0000,,0,11.0725,828.7
+ZONE_07B,North Wall Quay & Samuel Beckett Bridge,2025,1978.9434,2320.7500,365,1.0849,54.2471,2053.7611,365,11.0725,828.7
+ZONE_08,Phibsborough,2025,98.7737,97.7500,365,1.0000,100.0000,98.7737,365,11.0725,828.7
+ZONE_09,Portobello,2025,341.5701,277.4792,365,2.0000,100.0000,341.5701,365,11.0725,828.7
