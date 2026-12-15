@@ -7,16 +7,16 @@ const vm = require('node:vm');
 
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 
-function captureArray(name, nextToken) {
-  const pattern = new RegExp('const ' + name + ' = (\\[[\\s\\S]*?\\]);\\s*' + nextToken);
+function captureArray(name) {
+  const pattern = new RegExp('const ' + name + ' = (\\[[\\s\\S]*?\\]);');
   const match = html.match(pattern);
   assert.ok(match, 'Could not find ' + name + ' in index.html');
   return JSON.parse(match[1]);
 }
 
-const data = captureArray('data', 'const POS');
-const pos = captureArray('POS', 'const COL');
-const ll = captureArray('LL', 'const wikiImg');
+const data = captureArray('data');
+const pos = captureArray('POS');
+const ll = captureArray('LL');
 
 assert.equal(data.length, 9, 'The interface should show nine zones with 2025 observations.');
 assert.equal(pos.length, data.length, 'POS marker count must match zone count.');
