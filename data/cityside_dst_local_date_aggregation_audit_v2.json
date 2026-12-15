@@ -1,0 +1,33 @@
+{
+  "source_file": "dublin_zone_hourly_activity_v1.csv.gz",
+  "input_zone_hourly_rows": 602590,
+  "unique_timestamps": 60259,
+  "zone_count": 10,
+  "old_daily_summary_rows": 40020,
+  "old_daily_summary_expected_rows": 25110,
+  "old_duplicate_zone_utc_date_keys": 14910,
+  "new_daily_summary_rows": 25110,
+  "new_duplicate_zone_local_date_keys": 0,
+  "local_days_by_year": {
+    "2020": 366,
+    "2021": 365,
+    "2022": 365,
+    "2023": 365,
+    "2024": 366,
+    "2025": 365,
+    "2026": 319
+  },
+  "days_with_observations_2025": {
+    "North Retail Core": 365,
+    "West Retail Core": 365,
+    "Central Liffey & College Green": 365,
+    "Grafton & South Retail Core": 365,
+    "Baggot Street Corridor": 179,
+    "Grand Canal Street": 365,
+    "Newcomen Bridge": 0,
+    "North Wall Quay & Samuel Beckett Bridge": 365,
+    "Phibsborough": 365,
+    "Portobello": 365
+  },
+  "rule": "Aggregate calendar-day measures by Europe/Dublin local_date. Annual footfall means use local-day summaries; annual weather and hourly coverage metrics use hourly rows."
+}
