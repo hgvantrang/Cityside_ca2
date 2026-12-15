@@ -973,7 +973,7 @@ Where shall we start?</div><small>Cityside · now</small></div></div>
 <script>
 (() => {
 'use strict';
-const RM = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const RM = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion:reduce)').matches;
 const $ = id => document.getElementById(id), qs = (s, e = document) => e.querySelector(s), qa = (s, e = document) => [...e.querySelectorAll(s)];
 const euro = n => '€' + Number(n).toLocaleString('en-IE');
 
@@ -1434,7 +1434,7 @@ document.addEventListener('pointerleave', () => { qa('.tilt,.mag').forEach(x => 
   const laneY = (l, x) => Hh * (.3 + .1 * l) + Math.sin(x / W * Math.PI * 2 + l * 1.3) * Hh * .06 + Math.sin(x / W * Math.PI * 5 + l) * Hh * .012;
   for (let i = 0; i < 90; i++) P.push({ l: i % lanes, x: Math.random() * 1600, v: .5 + Math.random() * 1.3, o: (Math.random() - .5) * 26, tr: [], hot: Math.random() < .22 });
   size(); addEventListener('resize', size);
-  new IntersectionObserver(es => { run = es[0].isIntersecting; if (run) loop(); }).observe(cv);
+  if ('IntersectionObserver' in window) new IntersectionObserver(es => { run = es[0].isIntersecting; if (run) loop(); }).observe(cv);
   function loop() {
     if (!run) return; ctx.clearRect(0, 0, W, Hh);
     P.forEach(p => {
