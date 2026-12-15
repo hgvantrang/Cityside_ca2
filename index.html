@@ -771,7 +771,7 @@ dialog[open]{animation:pop .5s var(--ease)}
         <div class="lens"><div class="l1"><b>01 · DEMAND ANALYSIS</b><h4>Does weather relate to footfall?</h4><p>Test historical observations against footfall, controlling for time, location and calendar effects where appropriate.</p></div><div class="l2"><b>02 · OPERATIONAL FEASIBILITY</b><h4>Can this activation operate?</h4><p>Apply approved rules based on activation type, official warnings and relevant conditions.</p></div></div>
       </div>
       <div class="card glass" data-reveal style="--d:.15s"><div class="cardhead"><div><h3>Source connection</h3><p>Integration status</p></div></div>
-        <div class="insights"><div class="insight"><i>↗</i><div><b>Open-Meteo · connected</b><p>Live model forecast for Dublin city centre. A model, not a station reading.</p></div></div><div class="insight"><i>◷</i><div><b>Met Éireann Open Data · not connected</b><p>Official observations and warnings still to be validated by station and timestamp.</p></div></div><div class="insight"><i>!</i><div><b>Live fallback</b><p>If live data fails, labelled sample values show. They are never passed off as live.</p></div></div></div>
+        <div class="insights"><div class="insight"><i>↗</i><div><b>Open-Meteo · connected</b><p>Live model forecast for Dublin city centre. A model, not a station reading.</p></div></div><div class="insight"><i>◷</i><div><b>Met Éireann Open Data</b><p id="metObs">Loading Dublin Airport observations...</p><p id="metWarnings">Loading national warning feed...</p><a href="https://www.met.ie/warnings">View official warnings</a></div></div><div class="insight"><i>!</i><div><b>Live fallback</b><p>If live data fails, labelled sample values show. They are never passed off as live.</p></div></div></div>
       </div>
     </div>
   </div>
@@ -924,11 +924,11 @@ dialog[open]{animation:pop .5s var(--ease)}
       <div class="tw"><table><thead><tr><th>Source</th><th>Purpose</th><th>Status</th><th>Next step</th></tr></thead><tbody>
         <tr><td><b>Irish public holidays (2020–2027)</b></td><td>Calendar context for footfall interpretation</td><td><span class="st neutral" id="srcHolidays">Published static dataset</span></td><td>WRC statutory dates and S.I. 50/2022; includes one-off 18 March 2022 and St Brigid’s Day from 2023. Good Friday excluded; weekend dates are not shifted. <a href="data/irish_public_holidays_2020_2027.json" target="_blank" rel="noopener">JSON ↗</a></td></tr>
         <tr><td><b>DCC / Eco-Counter location GeoJSON</b></td><td>Official counter coordinates and metadata</td><td><span class="st warn" id="srcDccGeo">Loading official source…</span></td><td>Dublin City Council via Smart Dublin, 11 March 2025. Creative Commons Attribution. <a href="https://data.smartdublin.ie/dataset/666ac025-f0ba-47b3-ad12-63faf1b1d4d2/resource/899fc2ca-52a2-4a6b-8817-d2726e17c9c3/download/eco-counter-locations.geojson" target="_blank" rel="noopener">GeoJSON ↗</a></td></tr>
-        <tr><td><b>DCC / Eco-Counter locations CSV</b></td><td>Official downloadable counter-location register</td><td><span class="st neutral">Public download</span></td><td>Use as a separate metadata cross-check; it is not a time-series count file. <a href="https://data.smartdublin.ie/dataset/666ac025-f0ba-47b3-ad12-63faf1b1d4d2/resource/f80d1ec3-e915-4ef0-988f-e3304b97dd37/download/ecocounter-locations.csv" target="_blank" rel="noopener">CSV ↗</a></td></tr>
-        <tr><td><b>DCC historical footfall CSV</b></td><td>Historical pedestrian counter readings</td><td><span class="st warn">Processed source data · 2020–2026</span></td><td>Retain raw files, validate counters, coverage and timestamp semantics.</td></tr>
+        <tr><td><b>DCC / Eco-Counter locations CSV</b></td><td>Official downloadable counter-location register</td><td><span class="st">Published register</span></td><td>Dublin City Council / Smart Dublin. <a href="https://data.smartdublin.ie/datastore/dump/f80d1ec3-e915-4ef0-988f-e3304b97dd37?format=csv">Official register</a> &middot; <a href="data/dcc_counter_locations.csv" target="_blank" rel="noopener">CSV ↗</a></td></tr>
+        <tr><td><b>DCC historical footfall CSV</b></td><td>Historical pedestrian counter readings</td><td><span class="st">Processed source data · 2020–2026</span></td><td><a href="data/cityside_zone_latest_year_2025_v2.csv">2025 zone summary CSV</a> with observation days and counter coverage.</td></tr>
         <tr><td><b>Eco-Visio live count API</b></td><td>Latest available count and observation time</td><td><span class="st warn" id="srcEcoApi">Loading Eco-Counter data</span></td><td>Select a counting site in the traffic panel below.</td></tr>
         <tr><td><b>Open-Meteo</b></td><td>Live Dublin weather and forecast</td><td><span class="st warn" id="srcWx">Loading…</span></td><td>Cross-check against Met Éireann station observations</td></tr>
-        <tr><td><b>Met Éireann</b></td><td>Official observations and warnings</td><td><span class="st warn">Not connected</span></td><td>Validate endpoint, station and timestamps</td></tr>
+        <tr><td><b>Met Éireann</b></td><td>Official observations and warnings</td><td><span class="st warn" id="metStatus">Loading feeds...</span></td><td><a href="#metObs">Dublin Airport observation and national warning feed</a></td></tr>
         <tr><td><b>Business constraints</b></td><td>Teams, budget and eligibility</td><td><span class="st neutral" id="businessStatus">Local sample</span></td><td><a href="https://docs.google.com/spreadsheets/d/1oLcYRh3ZmiKlmOZhLPG-WxI9QUq_pjdz9M_5vexrU3A/edit" target="_blank" rel="noopener">Business constraints sheet</a><br><small id="businessChecked"></small></td></tr>
       </tbody></table></div>
     </div>
@@ -1287,7 +1287,7 @@ const COMPASS = ['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW',
 const dirName = d => COMPASS[Math.round(d / 22.5) % 16];
 const T = s => {
   if (typeof s !== 'string') return NaN;
-  const m = s.match(/^(\\d{4})-(\\d{2})-(\\d{2})T(\\d{2}):(\\d{2})/);
+  const m = s.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
   if (!m) return NaN;
   const parts = m.slice(1).map(Number), ms = Date.UTC(parts[0], parts[1] - 1, parts[2], parts[3], parts[4]), d = new Date(ms);
   return d.getUTCFullYear() === parts[0] && d.getUTCMonth() === parts[1] - 1 && d.getUTCDate() === parts[2] && d.getUTCHours() === parts[3] && d.getUTCMinutes() === parts[4] ? ms : NaN;
@@ -1381,6 +1381,40 @@ function renderWeather() {
   $('cDay').textContent = dl; $('cDayN').textContent = 'Sunrise ' + hm(rise) + ' · sunset ' + hm(set) + ' · Dublin';
   $('cFeel').textContent = rd(w.feel) + '°C'; $('cFeelN').textContent = 'Humidity ' + rd(w.hum) + '% · wind ' + rd(w.wind) + ' km/h from the ' + dirName(w.dir);
 }
+let metLoading = false;
+async function refreshMet() {
+  if (metLoading) return;
+  metLoading = true;
+  async function readFeed(url) {
+    const response = await fetch(url, {cache:'no-store', signal:AbortSignal.timeout(12000)});
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    const rows = await response.json();
+    if (!Array.isArray(rows)) throw new Error('Unexpected feed format');
+    return rows;
+  }
+  try {
+    const [station, warnings] = await Promise.allSettled([
+      readFeed('https://prodapi.metweb.ie/observations/Dublin/today').then(rows => {
+        const reports = rows.flatMap(row => {
+          if (row?.name !== 'Dublin Airport' || !/^\d{2}-\d{2}-\d{4}$/.test(row.date) ||
+              !/^\d{2}:\d{2}$/.test(row.reportTime) || !/^-?\d+(\.\d+)?$/.test(String(row.temperature))) return [];
+          const time = T(row.date.split('-').reverse().join('-') + 'T' + row.reportTime);
+          return Number.isFinite(time) ? [{row,time}] : [];
+        });
+        if (!reports.length) throw new Error('No dated station reports');
+        return reports.sort((a,b) => b.time - a.time)[0].row;
+      }),
+      readFeed('https://www.met.ie/Open_Data/json/warning_IRELAND.json')
+    ]);
+    const obsOK = station.status === 'fulfilled', warningsOK = warnings.status === 'fulfilled';
+    $('metObs').textContent = obsOK ? 'Dublin Airport · ' + station.value.temperature + ' °C · station report ' + station.value.date + ' ' + station.value.reportTime : 'Dublin Airport observations unavailable.';
+    $('metWarnings').textContent = warningsOK ? 'National feed returned ' + warnings.value.length + ' warning records · checked ' + new Date().toUTCString() : 'National warning feed unavailable. Check the official notices.';
+    $('metStatus').textContent = obsOK && warningsOK ? 'Both feeds loaded' : obsOK ? 'Warnings unavailable' : warningsOK ? 'Observations unavailable' : 'Feeds unavailable';
+    $('metStatus').className = obsOK && warningsOK ? 'st' : 'st warn';
+  } finally { metLoading = false; }
+}
+refreshMet();
+setInterval(() => { if (!document.hidden) refreshMet(); }, 15 * 60 * 1000);
 (async function calendar() {
   const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Dublin' });
   try {
@@ -1388,8 +1422,11 @@ function renderWeather() {
     if (!response.ok) throw new Error('HTTP ' + response.status);
     const dataset = await response.json();
     if (!dataset || !Array.isArray(dataset.holidays)) throw new Error('Invalid public holiday dataset');
+    if (!dataset.holidays.length) throw new Error('Empty calendar');
+    $('srcHolidays').className = 'st';
+    $('srcHolidays').textContent = 'Calendar loaded';
     const next = dataset.holidays
-      .filter(h => /^\\d{4}-\\d{2}-\\d{2}$/.test(h.date) && h.date >= today && typeof h.name === 'string')
+      .filter(h => /^\d{4}-\d{2}-\d{2}$/.test(h.date) && h.date >= today && typeof h.name === 'string')
       .sort((a,b) => a.date.localeCompare(b.date))[0];
     if (!next) {
       $('cHol').textContent = '—';
@@ -1405,6 +1442,8 @@ function renderWeather() {
     $('cHol').textContent = next.name;
     $('cHolN').textContent = new Date(ms).toLocaleDateString('en-IE',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}) + ' · ' + when + ' · Irish public holiday';
   } catch (error) {
+    $('srcHolidays').className = 'st warn';
+    $('srcHolidays').textContent = 'Calendar unavailable';
     $('cHol').textContent = 'Unavailable';
     $('cHolN').textContent = 'Public holiday calendar could not be loaded';
   }
@@ -1520,8 +1559,8 @@ qa('.report').forEach(b => b.addEventListener('click', () => csv(...(a => [a[0],
     if (/\b(hello|hi|hey)\b|xin chào/.test(s)) return 'Hello. I’ll keep it useful and reasonably brief. What decision are we trying to improve?';
     if (/top|strongest|best|location|địa điểm|vị trí/.test(s)) return 'The strongest illustrative opportunities in this demo are:\n' + top.map((d, i) => (i + 1) + '. ' + d[0] + ' — ' + d[3] + '/100 (' + d[5] + ')').join('\n') + '\n\nThese are sample scores, not verified DCC results. Treat them as a UI demonstration, not a deployment instruction.';
     if (/allocat|team|budget|resource|phân bổ|đội/.test(s)) return 'Current draft snapshot:\n• Teams allocated: ' + $('allocated').textContent + '\n• Teams retained: ' + $('retained').textContent + '\n• Budget used: ' + $('used').textContent + '\n\nThe prototype assigns capacity to the highest-scoring eligible sample locations. Before acting, verify the real constraints, eligibility rules and evidence. A spare team is not a failure; it may be sensible capacity planning.';
-    if (/weather|rain|wind|mưa|thời tiết/.test(s)) return (wxNow && wxNow.live ? 'Live right now in Dublin city centre (Open-Meteo model data): ' + Math.round(wxNow.temp) + '°C, ' + WX_KIND(wxNow.code)[1].toLowerCase() + ', wind ' + Math.round(wxNow.wind) + ' km/h with gusts to ' + Math.round(wxNow.gust) + ' km/h. This is a model forecast, not a Met Éireann observation.\n\n' : 'Live weather is unavailable, so the page is showing labelled sample values.\n\n') + 'Keep two questions separate:\n1. Demand: does weather have a measurable relationship with footfall after accounting for time, location and calendar effects?\n2. Feasibility: can this activation safely operate under the relevant conditions and official warnings?\n\nOfficial Met Éireann warnings are not connected yet, so check them before acting.';
-    if (/data|live|real|source|dcc|met éireann|met eireann/.test(s)) return 'Straight answer: this is still a front-end prototype. Weather comes live from Open-Meteo (a model, not an official station). The map is a real basemap, but the pin positions are approximate. Footfall scores, DCC data, verified counter coordinates, Met Éireann and business constraints are not connected, so those numbers are illustrative. I won’t dress sample data up as live intelligence.';
+    if (/weather|rain|wind|mưa|thời tiết/.test(s)) return (wxNow && wxNow.live ? 'Live right now in Dublin city centre (Open-Meteo model data): ' + Math.round(wxNow.temp) + '°C, ' + WX_KIND(wxNow.code)[1].toLowerCase() + ', wind ' + Math.round(wxNow.wind) + ' km/h with gusts to ' + Math.round(wxNow.gust) + ' km/h. This is a model forecast, not a Met Éireann observation.\n\n' : 'Live weather is unavailable, so the page is showing labelled sample values.\n\n') + 'Keep two questions separate:\n1. Demand: does weather have a measurable relationship with footfall after accounting for time, location and calendar effects?\n2. Feasibility: can this activation safely operate under the relevant conditions and official warnings?\n\nReview current official warnings on met.ie.';
+    if (/data|live|real|source|dcc|met éireann|met eireann/.test(s)) return 'The data source register shows the latest status of each connection. Historical footfall, station observations and illustrative allocation scores are reported separately.';
     if (/map|heat|geograph|bản đồ/.test(s)) return 'The map is a real OpenStreetMap-based basemap, and the pins sit on the correct streets, but their positions are approximate. The next data step is to join verified counter IDs to coordinates and render the actual observations. Until then, don’t use the pins for field navigation.';
     if (/help|what can|support|giúp/.test(s)) return 'I can help with four things in this prototype:\n• Explain the current allocation draft\n• Summarise the sample location ranking\n• Clarify demand vs operational weather risk\n• Explain data-source and validation limits\n\nI’m direct by design. The charts have enough drama already.';
     return 'I can help interpret the current prototype, but I don’t have a live AI connection or access to your underlying dataset in this page. Try asking about location ranking, allocation, weather, the map or data-source status.';

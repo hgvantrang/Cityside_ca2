@@ -6,6 +6,16 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const parseWeatherTime = vm.runInNewContext(html.slice(html.indexOf('const T = s =>'), html.indexOf('const hm =')) + 'T');
+assert.equal(parseWeatherTime('2026-12-15T15:00'), Date.UTC(2026, 11, 15, 15));
+assert.ok(Number.isNaN(parseWeatherTime('2026-02-30T15:00')));
+const holidayPattern = html.match(/filter\(h => (\/[^/]+\/).test\(h.date\)/)[1];
+assert.ok(vm.runInNewContext(holidayPattern).test('2026-12-25'));
+assert.ok(!vm.runInNewContext(holidayPattern).test('25/12/2026'));
+const register = fs.readFileSync(path.join(__dirname, '..', 'data', 'dcc_counter_locations.csv'), 'utf8');
+assert.ok(register.startsWith('_id,Bike Counter Locations,Latitude,Longitude,Setup Date,User Type'));
+assert.ok(register.includes('Aston Quay/Fitzgeralds'));
+assert.ok(html.includes('href="data/dcc_counter_locations.csv"'));
 const holidays = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'irish_public_holidays_2020_2027.json'), 'utf8'));
 assert.equal(holidays.coverage_start, '2020-01-01');
 assert.equal(holidays.coverage_end, '2027-12-31');
