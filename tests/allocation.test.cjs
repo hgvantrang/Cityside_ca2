@@ -96,6 +96,18 @@ assert.ok(html.includes('cityside-night-tiles'), 'Night tile styling must be pre
 assert.ok(html.includes('DCC / Eco-Counter location GeoJSON'), 'API register must disclose the official DCC counter-location source.');
 assert.ok(html.includes('OFFICIAL GEOJSON LOADING'), 'DCC location metadata must expose its live retrieval state.');
 assert.ok(html.includes('DCC_GEOJSON_URL'), 'The official DCC GeoJSON endpoint must be wired into the application.');
+const locationsPath = html.match(/const DCC_GEOJSON_URL = '\.\/(data\/[\w-]+\.geojson)'/)[1];
+const locations = JSON.parse(fs.readFileSync(path.join(__dirname, '..', locationsPath), 'utf8'));
+assert.equal(locations.type, 'FeatureCollection');
+assert.ok(locations.features.length > 0);
+for (const feature of locations.features) {
+  assert.equal(feature.geometry.type, 'Point');
+  const [longitude, latitude] = feature.geometry.coordinates;
+  assert.ok(Number.isFinite(longitude) && Math.abs(longitude) <= 180);
+  assert.ok(Number.isFinite(latitude) && Math.abs(latitude) <= 90);
+  assert.ok(Object.hasOwn(feature.properties, 'Bike_Counter_Locations'));
+  assert.ok(Object.hasOwn(feature.properties, 'User_Type'));
+}
 assert.ok(html.includes("geo.type !== 'FeatureCollection'"), 'DCC GeoJSON response must be schema-validated.');
 assert.ok(html.includes('metadata snapshot 11 Mar 2025'), 'DCC location metadata snapshot date must be disclosed.');
 assert.ok(html.includes('Live count endpoint is a separate authenticated Eco-Visio API'), 'Public location metadata must not be confused with authenticated live count data.');
