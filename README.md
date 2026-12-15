@@ -53,5 +53,5 @@ Published corrected outputs: [zone summary JSON v2](data/cityside_zone_summary_v
 2. Validate zone catchments with a business owner or field knowledge.
 3. Replace fictional opportunity scores and activation windows with validated, transparent measures derived from the analytical dataset and a documented business objective.
 4. Connect approved business constraints to a controlled shared source (e.g. Google Sheets) only after permissions and validation are designed.
-5. Add automated test cases for budget, team, exclusion, per-zone and weather-review constraints.
+5. Expand automated tests to cover source-data integrity, live-source freshness, timezone joins, weather fallback and user-input edge cases.
 6. Connect real forecast and official warning checks only with clear source labels and fail-safe behaviour.
