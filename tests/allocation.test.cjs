@@ -38,6 +38,7 @@ const cases = [
   { name: 'exclude top zone', args: [1, 1500, 60, 300, 1, 'North Retail Core', 'none'], count: 1, first: 'West Retail Core' },
   { name: 'manual weather review', args: [3, 1500, 60, 300, 1, '', 'manual'], count: 0, status: 'HOLD · WEATHER REVIEW' },
   { name: 'two teams per zone maximum', args: [3, 1500, 60, 300, 2, '', 'none'], count: 3, first: 'North Retail Core' },
+  { name: 'minimum score threshold', args: [6, 3000, 70, 300, 1, '', 'none'], count: 5 },
   { name: 'zero capacity', args: [0, 1500, 60, 300, 1, '', 'none'], count: 0 }
 ];
 
