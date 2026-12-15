@@ -79,7 +79,13 @@ assert.ok(html.includes("World_Imagery/MapServer/tile/{z}/{y}/{x}"), 'Satellite 
 assert.ok(!html.includes('basemaps.cartocdn.com'), 'Removed Carto endpoints must not regress into the map.');
 assert.ok(html.includes('cityside-night-tiles'), 'Night tile styling must be present.');
 assert.ok(html.includes('DCC / Eco-Visio pedestrian &amp; cycle counters:'), 'API register must disclose the DCC Eco-Visio integration state.');
-assert.ok(html.includes('AVAILABLE, NOT CONNECTED'), 'DCC API must not be presented as live before credentials are configured.');
+assert.ok(html.includes('OFFICIAL GEOJSON LOADING'), 'DCC location metadata must expose its live retrieval state.');
+assert.ok(html.includes('DCC_GEOJSON_URL'), 'The official DCC GeoJSON endpoint must be wired into the application.');
+assert.ok(html.includes("geo.type !== 'FeatureCollection'"), 'DCC GeoJSON response must be schema-validated.');
+assert.ok(html.includes('metadata snapshot 11 Mar 2025'), 'DCC location metadata snapshot date must be disclosed.');
+assert.ok(html.includes('Live count endpoint is a separate authenticated Eco-Visio API'), 'Public location metadata must not be confused with authenticated live count data.');
+assert.ok(html.includes("data-mapmode=\"dcc\""), 'A dedicated DCC counter map layer control must exist.');
+assert.ok(html.includes('Official DCC counter metadata unavailable in this browser'), 'DCC GeoJSON fetch failure must be disclosed without crashing the dashboard.');
 assert.ok(html.includes('keyless forecast API'), 'Open-Meteo live API state must be explicit.');
 assert.ok(html.includes('Retailer systems / Google Sheets:'), 'Business-system integration state must be explicit.');
 assert.ok(!html.includes('carto.com/attributions'), 'Removed Carto basemap attribution must not remain in the footer.');
