@@ -31,6 +31,12 @@ Full configuration: [business_scenario_defaults.json](data/business_scenario_def
 - Counter operational status remains unverified except where explicit removal evidence exists.
 - Weather observations are station observations; Open-Meteo is a separate model/forecast source and must be labelled accordingly.
 
+## Calendar aggregation quality correction (v2)
+
+The published v2 zone summaries aggregate calendar-day measures by the Europe/Dublin `local_date`, not by a combination of UTC date and local date. The earlier v1 daily output split some local calendar days at UTC/local date boundaries, creating duplicate zone-date fragments (14,910 extra rows in the audited output). The corrected v2 daily output has one row per zone and local date (25,110 rows), with expected local-calendar day counts: 366 (2020), 365 (2021–2023), 366 (2024), 365 (2025), and 319 (2026 through 15 November). The corrected 2025 summary reports 365 calendar days per zone, but observed footfall exists on only 179 days for Baggot Street Corridor and zero days for Newcomen Bridge. These coverage limitations must remain visible.
+
+Published corrected outputs: [zone summary JSON v2](data/cityside_zone_summary_v2.json), [2025 zone summary CSV v2](data/cityside_zone_latest_year_2025_v2.csv), and [local-date aggregation audit v2](data/cityside_dst_local_date_aggregation_audit_v2.json). The original v1 outputs are retained as historical artifacts and should not be used for local-day analysis.
+
 ## Data governance
 
 - Preserve original source files and maintain reproducible transformations.
