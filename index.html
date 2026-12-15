@@ -864,7 +864,7 @@ dialog[open]{animation:pop .5s var(--ease)}
   <div class="wrap">
     <div class="sh">
       <div><div class="num" data-reveal>Communication &amp; export</div><h2 data-split>Reports, <em>ready to share.</em></h2></div>
-      <p data-reveal style="--d:.2s">Prepare concise evidence for operational and management review. This starter exports sample tables as CSV.</p>
+      <p data-reveal style="--d:.2s">Prepare prototype exports for review. These buttons still export sample tables and are not source-derived analytical results.</p>
     </div>
     <div class="grid kpis" data-stagger>
       <div class="card glass rep tilt spot"><div class="ic">▤</div><h3>Footfall analysis</h3><p>Location, hourly and weekly patterns.</p><button class="btn btn-ghost btn-sm report" data-report="footfall" type="button">Prepare CSV ↓</button></div>
@@ -873,14 +873,35 @@ dialog[open]{animation:pop .5s var(--ease)}
       <div class="card glass rep tilt spot"><div class="ic">◷</div><h3>Decision log</h3><p>Decision history and overrides.</p><button class="btn btn-ghost btn-sm report" data-report="history" type="button">Prepare CSV ↓</button></div>
     </div>
     <div class="card glass panel" data-reveal>
-      <h3>Historical data quality audit</h3>
-      <p class="mu" style="color:rgba(255,255,255,.68);max-width:82ch">These downloadable files document the supplied DCC source files and counter-name matching. They are audit outputs, not live application inputs. Candidate zones and operational status remain subject to validation.</p>
-      <div class="hero-cta" style="justify-content:flex-start;margin-top:18px">
-        <a class="btn btn-ghost btn-sm" href="./data/counter_year_coverage_audit.csv" download>Counter-year coverage ↓</a>
+      <h3>Validated source-derived data</h3>
+      <p class="mu" style="color:rgba(255,255,255,.68);max-width:82ch">DCC footfall and Met Éireann Phoenix Park hourly observations were joined on UTC timestamps. The zone metric is the mean of available counter readings, not total zone footfall. All zones remain provisional.</p>
+      <div class="grid kpis" style="margin-top:16px">
+        <div class="card"><div class="num">60,259</div><p>Unique UTC hourly records</p></div>
+        <div class="card"><div class="num">34</div><p>Counter series</p></div>
+        <div class="card"><div class="num">10</div><p>Candidate zones</p></div>
+        <div class="card"><div class="num">100%</div><p>Weather timestamp match</p></div>
+      </div>
+      <p id="validatedDataStatus" class="mu" style="color:rgba(255,255,255,.58);margin-top:12px">Loading source-derived summary…</p>
+      <div class="hero-cta" style="justify-content:flex-start;margin-top:18px;flex-wrap:wrap">
+        <a class="btn btn-ghost btn-sm" href="./data/cityside_zone_summary_v1.json" download>Zone summary JSON ↓</a>
+        <a class="btn btn-ghost btn-sm" href="./data/cityside_zone_latest_year_2025.csv" download>2025 zone summary ↓</a>
+        <a class="btn btn-ghost btn-sm" href="./data/counter_year_coverage_audit.csv" download>Counter-year audit ↓</a>
         <a class="btn btn-ghost btn-sm" href="./data/counter_year_match_summary.csv" download>Yearly match summary ↓</a>
       </div>
     </div>
-    <div class="card glass panel" data-reveal><h3>Reporting note</h3><p class="mu" style="color:rgba(255,255,255,.6);max-width:80ch">The report cards above still export illustrative prototype tables. Do not use them as validated DCC results. The historical audit downloads above are the only source-derived outputs currently published here.</p></div>
+    <div class="card glass panel" data-reveal><h3>Prototype decision outputs</h3><p class="mu" style="color:rgba(255,255,255,.6);max-width:80ch">Allocation, opportunity rankings and decision-log exports remain illustrative. They are not yet driven by approved zone boundaries or live business constraints and must not be used for real deployment decisions.</p></div>
+    <script>
+      fetch('./data/cityside_zone_summary_v1.json')
+        .then(r => { if (!r.ok) throw new Error('summary unavailable'); return r.json(); })
+        .then(d => {
+          const el = document.getElementById('validatedDataStatus');
+          if (el) el.textContent = 'Source-derived summary through ' + d.meta.latest_utc_date + ' UTC. ' + d.zone_summary.length + ' zone records for the latest complete year (' + d.latest_complete_year + ').';
+        })
+        .catch(() => {
+          const el = document.getElementById('validatedDataStatus');
+          if (el) el.textContent = 'Summary file unavailable; try again after deployment completes.';
+        });
+    </script>
   </div>
 </section>
 
@@ -915,7 +936,7 @@ dialog[open]{animation:pop .5s var(--ease)}
   <div class="wrap">
     <div class="wm" aria-hidden="true"><span>Dublin</span> Retail Intelligence</div>
     <div class="fcols">
-      <p>Dublin Retail Intelligence · Prototype v0.4. Dashboard indicators and recommendations remain illustrative. Historical audit downloads are source-derived but are not yet connected to the decision engine. Weather: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0). Map: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, © <a href="https://carto.com/attributions">CARTO</a>, Esri. Street photographs: Wikimedia Commons and the National Library of Ireland, credited on each print. Hero and banner photography via <a href="https://unsplash.com/">Unsplash</a>.</p>
+      <p>Dublin Retail Intelligence · Prototype v0.5. Historical summaries are source-derived. Allocation and recommendations remain illustrative until business constraints and zone boundaries are approved. Weather: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0). Map: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, © <a href="https://carto.com/attributions">CARTO</a>, Esri. Street photographs: Wikimedia Commons and the National Library of Ireland, credited on each print. Hero and banner photography via <a href="https://unsplash.com/">Unsplash</a>.</p>
       <p>Observe, interpret, allocate, learn. A person decides.</p>
     </div>
   </div>
