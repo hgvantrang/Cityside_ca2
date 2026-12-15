@@ -872,7 +872,15 @@ dialog[open]{animation:pop .5s var(--ease)}
       <div class="card glass rep tilt spot"><div class="ic">⇄</div><h3>Allocation summary</h3><p>Teams, budget and recommendations.</p><button class="btn btn-ghost btn-sm report" data-report="allocation" type="button">Prepare CSV ↓</button></div>
       <div class="card glass rep tilt spot"><div class="ic">◷</div><h3>Decision log</h3><p>Decision history and overrides.</p><button class="btn btn-ghost btn-sm report" data-report="history" type="button">Prepare CSV ↓</button></div>
     </div>
-    <div class="card glass panel" data-reveal><h3>Reporting note</h3><p class="mu" style="color:rgba(255,255,255,.6);max-width:80ch">PDF reporting and verified summaries will follow after the real data pipeline is connected.</p></div>
+    <div class="card glass panel" data-reveal>
+      <h3>Historical data quality audit</h3>
+      <p class="mu" style="color:rgba(255,255,255,.68);max-width:82ch">These downloadable files document the supplied DCC source files and counter-name matching. They are audit outputs, not live application inputs. Candidate zones and operational status remain subject to validation.</p>
+      <div class="hero-cta" style="justify-content:flex-start;margin-top:18px">
+        <a class="btn btn-ghost btn-sm" href="./data/counter_year_coverage_audit.csv" download>Counter-year coverage ↓</a>
+        <a class="btn btn-ghost btn-sm" href="./data/counter_year_match_summary.csv" download>Yearly match summary ↓</a>
+      </div>
+    </div>
+    <div class="card glass panel" data-reveal><h3>Reporting note</h3><p class="mu" style="color:rgba(255,255,255,.6);max-width:80ch">The report cards above still export illustrative prototype tables. Do not use them as validated DCC results. The historical audit downloads above are the only source-derived outputs currently published here.</p></div>
   </div>
 </section>
 
@@ -886,8 +894,8 @@ dialog[open]{animation:pop .5s var(--ease)}
     <div class="card" data-reveal>
       <div class="cardhead"><div><h3>Data source register</h3><p>Project integration status</p></div></div>
       <div class="tw"><table><thead><tr><th>Source</th><th>Purpose</th><th>Status</th><th>Next step</th></tr></thead><tbody>
-        <tr><td><b>Dublin City Council footfall</b></td><td>Historical pedestrian counts</td><td><span class="st warn">Not connected</span></td><td>Import and validate full releases</td></tr>
-        <tr><td><b>Counter location metadata</b></td><td>Geographic mapping</td><td><span class="st warn">Approximate positions</span></td><td>Join verified IDs and coordinates (real basemap in use)</td></tr>
+        <tr><td><b>Dublin City Council footfall</b></td><td>Historical pedestrian counts</td><td><span class="st warn">Audited · not integrated</span></td><td>Resolve counter status, timezone and zone mapping before integration</td></tr>
+        <tr><td><b>Counter location metadata</b></td><td>Geographic mapping</td><td><span class="st warn">Metadata available · zones provisional</span></td><td>Validate counter coordinates and activation catchments</td></tr>
         <tr><td><b>Open-Meteo</b></td><td>Live Dublin weather and forecast</td><td><span class="st warn" id="srcWx">Loading…</span></td><td>Cross-check against Met Éireann station observations</td></tr>
         <tr><td><b>Met Éireann</b></td><td>Official observations and warnings</td><td><span class="st warn">Not connected</span></td><td>Validate endpoint, station and timestamps</td></tr>
         <tr><td><b>Business constraints</b></td><td>Teams, budget and eligibility</td><td><span class="st neutral">Local sample</span></td><td>Replace with approved Google Sheet</td></tr>
@@ -907,7 +915,7 @@ dialog[open]{animation:pop .5s var(--ease)}
   <div class="wrap">
     <div class="wm" aria-hidden="true"><span>Dublin</span> Retail Intelligence</div>
     <div class="fcols">
-      <p>Dublin Retail Intelligence · Prototype v0.3. Footfall values are illustrative and must be replaced with validated data. Weather: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0). Map: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, © <a href="https://carto.com/attributions">CARTO</a>, Esri. Street photographs: Wikimedia Commons and the National Library of Ireland, credited on each print. Hero and banner photography via <a href="https://unsplash.com/">Unsplash</a>.</p>
+      <p>Dublin Retail Intelligence · Prototype v0.4. Dashboard indicators and recommendations remain illustrative. Historical audit downloads are source-derived but are not yet connected to the decision engine. Weather: <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0). Map: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, © <a href="https://carto.com/attributions">CARTO</a>, Esri. Street photographs: Wikimedia Commons and the National Library of Ireland, credited on each print. Hero and banner photography via <a href="https://unsplash.com/">Unsplash</a>.</p>
       <p>Observe, interpret, allocate, learn. A person decides.</p>
     </div>
   </div>
