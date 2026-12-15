@@ -98,7 +98,12 @@ const cases = [
   { name: 'manual weather review', args: [3, 1500, 60, 300, 1, '', 'manual'], count: 0, status: 'HOLD · WEATHER REVIEW' },
   { name: 'two teams per zone maximum', args: [3, 1500, 60, 300, 2, '', 'none'], count: 3, first: 'North Retail Core' },
   { name: 'minimum score threshold', args: [6, 3000, 70, 300, 1, '', 'none'], count: 5 },
-  { name: 'zero capacity', args: [0, 1500, 60, 300, 1, '', 'none'], count: 0 }
+  { name: 'zero capacity', args: [0, 1500, 60, 300, 1, '', 'none'], count: 0 },
+  { name: 'zero-cost activation', args: [3, 0, 60, 0, 1, '', 'none'], count: 3 },
+  { name: 'partial budget', args: [3, 599, 60, 300, 1, '', 'none'], count: 1 },
+  { name: 'exclude all eligible zones', args: [3, 1500, 60, 300, 1, 'North Retail Core, West Retail Core, Central Liffey & College Green, Grafton & South Retail Core, Baggot Street Corridor, Grand Canal Street, North Wall Quay & Samuel Beckett Bridge', 'none'], count: 0 },
+  { name: 'threshold above score range', args: [3, 1500, 101, 300, 1, '', 'none'], count: 0 },
+  { name: 'negative capacity and budget', args: [-2, -500, 60, 300, 1, '', 'none'], count: 0 }
 ];
 
 for (const test of cases) {
@@ -106,6 +111,8 @@ for (const test of cases) {
   const assigned = rows.filter(row => row.assigned > 0);
   assert.equal(assigned.reduce((sum, row) => sum + row.assigned, 0), test.count, test.name + ': allocation count');
   assert.ok(assigned.reduce((sum, row) => sum + row.assigned * test.args[3], 0) <= test.args[1], test.name + ': budget limit');
+  assert.ok(assigned.every(row => row.assigned <= Math.max(1, Math.floor(Number(test.args[4]) || 1))), test.name + ': per-zone team cap');
+  assert.ok(assigned.every(row => row.assigned <= test.args[0]), test.name + ': total capacity cap');
   if (test.first) assert.equal(assigned[0].name, test.first, test.name + ': priority order');
   if (test.status) assert.ok(rows.filter(row => row.eligible).every(row => row.status === test.status), test.name + ': hold status');
 }
