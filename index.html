@@ -811,7 +811,7 @@ dialog[open]{animation:pop .5s var(--ease)}
       <div class="card panel" data-reveal style="--d:.15s">
         <h3>Resource constraints</h3><p class="mu">Change inputs to recalculate the draft.</p>
         <div class="field"><div class="rh"><label for="teams">Available activation teams</label><b id="teamLabel">3</b></div><input id="teams" type="range" min="0" max="6" value="3"></div>
-        <div class="field"><label for="budget">Total available budget (€)</label><input id="budget" type="number" min="0" step="50" value="450"></div>
+        <div class="field"><label for="budget">Total available budget (€)</label><input id="budget" type="number" min="0" step="50" value="1500"></div>
         <div class="field"><label for="costPerTeam">Cost per team / activation (€)</label><input id="costPerTeam" type="number" min="0" step="25" value="300"></div>
         <div class="field"><label for="maxPerZone">Maximum teams per zone</label><input id="maxPerZone" type="number" min="1" max="10" step="1" value="1"></div>
         <div class="field"><label for="activation">Activation type</label><select id="activation"><option>Outdoor activation</option><option>Indoor promotion</option><option>Mixed activation</option></select></div>
@@ -1034,23 +1034,34 @@ const TILES = {
 };
 let selected = 0, map = null, tileLayer = null, glowG = null, ringL = null, markers = [];
 function setStyle(k) {
-  if (!map) return; if (tileLayer) map.removeLayer(tileLayer);
-  const t = TILES[k]; tileLayer = L.tileLayer(t.url, { attribution: t.att, maxZoom: t.max, subdomains: t.sub }).addTo(map); tileLayer.bringToBack();
+  if (!map || !TILES[k]) return;
+  if (tileLayer) map.removeLayer(tileLayer);
+  const t = TILES[k];
+  tileLayer = L.tileLayer(t.url, { attribution: t.att, maxZoom: t.max, subdomains: t.sub }).addTo(map);
+  tileLayer.bringToBack();
   $('mapcard').dataset.style = k;
 }
 function initMap() {
   if (!window.L) { $('mapfail').hidden = false; return; }
-  map = L.map($('lmap'), { zoomControl: false, scrollWheelZoom: false, dragging: !L.Browser.mobile, tap: false });
-  L.control.zoom({ position: 'bottomright' }).addTo(map);
-  setStyle('night');
-  map.fitBounds(L.latLngBounds(LL).pad(.28));
-  glowG = L.layerGroup(data.map((d, i) => L.circle(LL[i], { radius: d[3] * 3.4, stroke: false, fillColor: '#f0b43a', fillOpacity: .09 + d[3] / 700, interactive: false }))).addTo(map);
-  ringL = L.circle(LL[selected], { radius: 400, color: '#ffffff', weight: 1.4, dashArray: '4 7', fill: false, interactive: false }).addTo(map);
-  markers = data.map((d, i) => {
-    const m = L.marker(LL[i], { icon: L.divIcon({ className: 'lm', iconSize: [0, 0], html: `<div class="pin${i === selected ? ' sel' : ''}" data-i="${i}" style="--c:${COL[d[5]]};--s:${Math.round(12 + d[3] / 8)}px;--dl:${(i * .45).toFixed(2)}s"><span class="ring"></span><span class="core"></span><b>${d[0]}</b></div>` }), keyboard: true, title: d[0] + ', illustrative opportunity score ' + d[3] });
-    m.on('click', () => select(i, true)); return m.addTo(map);
-  });
-  setTimeout(() => map.invalidateSize(), 500); addEventListener('resize', () => map.invalidateSize());
+  try {
+    map = L.map($('lmap'), { zoomControl: false, scrollWheelZoom: false, dragging: !L.Browser.mobile, tap: false });
+    L.control.zoom({ position: 'bottomright' }).addTo(map);
+    setStyle('night');
+    map.fitBounds(L.latLngBounds(LL).pad(.28));
+    glowG = L.layerGroup(data.map((d, i) => L.circle(LL[i], { radius: d[3] * 3.4, stroke: false, fillColor: '#f0b43a', fillOpacity: .09 + d[3] / 700, interactive: false }))).addTo(map);
+    ringL = L.circle(LL[selected], { radius: 400, color: '#ffffff', weight: 1.4, dashArray: '4 7', fill: false, interactive: false }).addTo(map);
+    markers = data.map((d, i) => {
+      const m = L.marker(LL[i], { icon: L.divIcon({ className: 'lm', iconSize: [0, 0], html: `<div class="pin${i === selected ? ' sel' : ''}" data-i="${i}" style="--c:${COL[d[5]]};--s:${Math.round(12 + d[3] / 8)}px;--dl:${(i * .45).toFixed(2)}s"><span class="ring"></span><span class="core"></span><b>${d[0]}</b></div>` }), keyboard: true, title: d[0] + ', illustrative opportunity score ' + d[3] });
+      m.on('click', () => select(i, true)); return m.addTo(map);
+    });
+    setTimeout(() => { if (map) map.invalidateSize(); }, 500);
+    addEventListener('resize', () => { if (map) map.invalidateSize(); });
+  } catch (e) {
+    console.warn('Map initialisation failed; keeping the rest of the dashboard available.', e);
+    if (map) { try { map.remove(); } catch (_) {} }
+    map = null; tileLayer = null; markers = [];
+    $('mapfail').hidden = false;
+  }
 }
 const lvl = d => d[5] === 'high' ? '' : d[5] === 'medium' ? 'warn' : 'neutral';
 const status = d => d[3] >= 85 ? 'PRIORITISE' : d[3] >= 60 ? 'MAINTAIN' : 'DEPRIORITISE';
