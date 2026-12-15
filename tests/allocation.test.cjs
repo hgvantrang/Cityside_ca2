@@ -8,7 +8,7 @@ const vm = require('node:vm');
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 
 function captureArray(name, nextToken) {
-  const pattern = new RegExp('const ' + name + ' = (\\\\[[\\\\s\\\\S]*?\\\\]);\\\\s*' + nextToken);
+  const pattern = new RegExp('const ' + name + ' = (\\[[\\s\\S]*?\\]);\\s*' + nextToken);
   const match = html.match(pattern);
   assert.ok(match, 'Could not find ' + name + ' in index.html');
   return JSON.parse(match[1]);
@@ -25,7 +25,7 @@ assert.ok(!data.some(row => row[0] === 'Newcomen Bridge'), 'Zero-observation New
 assert.ok(data.every(row => Number.isFinite(row[2]) && Number.isFinite(row[3])), 'Displayed footfall and illustrative scores must be numeric.');
 
 const start = html.indexOf('function calc(');
-const end = html.indexOf('\\nfunction renderAlloc()', start);
+const end = html.indexOf('\nfunction renderAlloc()', start);
 assert.ok(start >= 0 && end > start, 'Could not isolate allocation function.');
 const sandbox = { data };
 vm.runInNewContext(html.slice(start, end) + '; this.calc = calc;', sandbox);
@@ -50,8 +50,8 @@ for (const test of cases) {
   if (test.status) assert.ok(rows.filter(row => row.eligible).every(row => row.status === test.status), test.name + ': hold status');
 }
 
-assert.equal((html.match(/\\$\\('save'\\)\\.addEventListener\\('click'/g) || []).length, 1, 'Save button must have one click handler.');
-assert.equal((html.match(/\\$\\('apply'\\)\\.addEventListener\\('click'/g) || []).length, 1, 'Apply button must have one click handler.');
+assert.equal((html.match(/\$\('save'\)\.addEventListener\('click'/g) || []).length, 1, 'Save button must have one click handler.');
+assert.equal((html.match(/\$\('apply'\)\.addEventListener\('click'/g) || []).length, 1, 'Apply button must have one click handler.');
 assert.ok(html.includes('AbortController'), 'Weather fetch must have a timeout/failure path.');
 assert.ok(html.includes('loadWeather().then'), 'Refresh control must refresh the weather feed.');
 
