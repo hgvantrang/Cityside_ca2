@@ -1,0 +1,99 @@
+{
+  "meta": {
+    "latest_utc_date": "2026-11-15 23:00:00+00:00",
+    "latest_local_date": "2026-11-15",
+    "hourly_records": 60259,
+    "zone_hourly_records": 602590,
+    "counter_series": 34,
+    "candidate_zones": 10,
+    "weather_timestamp_match_pct": 100,
+    "daily_aggregation_key": "zone_id + Europe/Dublin local_date",
+    "metric_definition": "Mean of available counter readings in each provisional zone; not total zone footfall.",
+    "primary_counter_rule": "At least 20% full-period coverage; ID32 excluded per DCC metadata.",
+    "status": "PROVISIONAL_PENDING_VALIDATION",
+    "quality_note": "Rebuilt from hourly zone records using local_date. Earlier v1 daily/year summaries grouped by both UTC date and local date, creating duplicate local-calendar day fragments around UTC/local date boundaries."
+  },
+  "latest_complete_year": 2025,
+  "zone_summary": [
+    {
+      "zone_id": "ZONE_01",
+      "zone_name": "North Retail Core",
+      "mean_daily_counter_reading": 416.45,
+      "median_daily_counter_reading": 387.39,
+      "days_with_observations": 365,
+      "mean_zone_coverage_pct": 57.56
+    },
+    {
+      "zone_id": "ZONE_02",
+      "zone_name": "West Retail Core",
+      "mean_daily_counter_reading": 586.4,
+      "median_daily_counter_reading": 572.64,
+      "days_with_observations": 365,
+      "mean_zone_coverage_pct": 96.89
+    },
+    {
+      "zone_id": "ZONE_03",
+      "zone_name": "Central Liffey & College Green",
+      "mean_daily_counter_reading": 593.33,
+      "median_daily_counter_reading": 604.31,
+      "days_with_observations": 365,
+      "mean_zone_coverage_pct": 68.52
+    },
+    {
+      "zone_id": "ZONE_04",
+      "zone_name": "Grafton & South Retail Core",
+      "mean_daily_counter_reading": 1255.19,
+      "median_daily_counter_reading": 1222.27,
+      "days_with_observations": 365,
+      "mean_zone_coverage_pct": 75.86
+    },
+    {
+      "zone_id": "ZONE_05",
+      "zone_name": "Baggot Street Corridor",
+      "mean_daily_counter_reading": 3617.34,
+      "median_daily_counter_reading": 3527.38,
+      "days_with_observations": 179,
+      "mean_zone_coverage_pct": 24.39
+    },
+    {
+      "zone_id": "ZONE_06",
+      "zone_name": "Grand Canal Street",
+      "mean_daily_counter_reading": 187.87,
+      "median_daily_counter_reading": 133.31,
+      "days_with_observations": 365,
+      "mean_zone_coverage_pct": 100
+    },
+    {
+      "zone_id": "ZONE_07A",
+      "zone_name": "Newcomen Bridge",
+      "mean_daily_counter_reading": null,
+      "median_daily_counter_reading": null,
+      "days_with_observations": 0,
+      "mean_zone_coverage_pct": 0
+    },
+    {
+      "zone_id": "ZONE_07B",
+      "zone_name": "North Wall Quay & Samuel Beckett Bridge",
+      "mean_daily_counter_reading": 1978.94,
+      "median_daily_counter_reading": 2320.75,
+      "days_with_observations": 365,
+      "mean_zone_coverage_pct": 54.25
+    },
+    {
+      "zone_id": "ZONE_08",
+      "zone_name": "Phibsborough",
+      "mean_daily_counter_reading": 98.77,
+      "median_daily_counter_reading": 97.75,
+      "days_with_observations": 365,
+      "mean_zone_coverage_pct": 100
+    },
+    {
+      "zone_id": "ZONE_09",
+      "zone_name": "Portobello",
+      "mean_daily_counter_reading": 341.57,
+      "median_daily_counter_reading": 277.48,
+      "days_with_observations": 365,
+      "mean_zone_coverage_pct": 100
+    }
+  ]
+}
