@@ -888,19 +888,20 @@ dialog[open]{animation:pop .5s var(--ease)}
       </div>
       <p id="validatedDataStatus" class="mu" style="color:rgba(255,255,255,.58);margin-top:12px">Loading source-derived summary…</p>
       <div class="hero-cta" style="justify-content:flex-start;margin-top:18px;flex-wrap:wrap">
-        <a class="btn btn-ghost btn-sm" href="./data/cityside_zone_summary_v1.json" download>Zone summary JSON ↓</a>
-        <a class="btn btn-ghost btn-sm" href="./data/cityside_zone_latest_year_2025.csv" download>2025 zone summary ↓</a>
+        <a class="btn btn-ghost btn-sm" href="./data/cityside_zone_summary_v2.json" download>Zone summary JSON ↓</a>
+        <a class="btn btn-ghost btn-sm" href="./data/cityside_zone_latest_year_2025_v2.csv" download>2025 zone summary ↓</a>
         <a class="btn btn-ghost btn-sm" href="./data/counter_year_coverage_audit.csv" download>Counter-year audit ↓</a>
+        <a class="btn btn-ghost btn-sm" href="./data/cityside_dst_local_date_aggregation_audit_v2.json" download>Local-date aggregation audit ↓</a>
         <a class="btn btn-ghost btn-sm" href="./data/counter_year_match_summary.csv" download>Yearly match summary ↓</a>
       </div>
     </div>
     <div class="card glass panel" data-reveal><h3>Prototype decision outputs</h3><p class="mu" style="color:rgba(255,255,255,.6);max-width:80ch">Allocation, opportunity rankings and decision-log exports remain illustrative. They are not yet driven by approved zone boundaries or live business constraints and must not be used for real deployment decisions.</p></div>
     <script>
-      fetch('./data/cityside_zone_summary_v1.json')
+      fetch('./data/cityside_zone_summary_v2.json')
         .then(r => { if (!r.ok) throw new Error('summary unavailable'); return r.json(); })
         .then(d => {
           const el = document.getElementById('validatedDataStatus');
-          if (el) el.textContent = 'Source-derived summary through ' + d.meta.latest_utc_date + ' UTC. ' + d.zone_summary.length + ' zone records for the latest complete year (' + d.latest_complete_year + ').';
+          if (el) el.textContent = 'Corrected local-date summary through ' + d.meta.latest_utc_date + ' UTC. ' + d.zone_summary.length + ' provisional zone records for the latest complete year (' + d.latest_complete_year + ').';
         })
         .catch(() => {
           const el = document.getElementById('validatedDataStatus');
