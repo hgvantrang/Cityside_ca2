@@ -50,12 +50,6 @@
       "score_basis": "Fictional placeholder for interface testing only; not calculated from footfall, sales or weather."
     },
     {
-      "zone_id": "ZONE_07A",
-      "zone_name": "Newcomen Bridge",
-      "illustrative_opportunity_score": 63,
-      "score_basis": "Fictional placeholder for interface testing only; not calculated from footfall, sales or weather."
-    },
-    {
       "zone_id": "ZONE_07B",
       "zone_name": "North Wall Quay & Samuel Beckett Bridge",
       "illustrative_opportunity_score": 60,
@@ -75,7 +69,7 @@
     }
   ],
   "allocation_rules": [
-    "Sort candidate zones by illustrative score descending.",
+    "Prioritise eligible candidate zones by illustrative score descending; the score is a fictional UI-testing placeholder, not a measured ranking.",
     "Do not allocate below the user-selected score threshold.",
     "Do not allocate to zones listed in user exclusions.",
     "Respect available teams, total budget, cost per team and maximum teams per zone.",
@@ -86,6 +80,7 @@
     "Zone boundaries are provisional.",
     "Opportunity scores are fictional.",
     "This simulator is not a real-world deployment recommendation.",
-    "Operational counter status and business eligibility require user validation."
+    "Operational counter status and business eligibility require user validation.",
+    "Zones with no usable footfall observations are excluded from the current interface and decision list."
   ]
 }
