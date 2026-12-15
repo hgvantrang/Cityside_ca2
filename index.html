@@ -804,7 +804,7 @@ dialog[open]{animation:pop .5s var(--ease)}
     </div>
     <div class="allocgrid">
       <div class="card" data-reveal>
-        <div class="cardhead"><div><h3>Recommended deployment</h3><p>Illustrative allocation logic for six sample decision units</p></div><button class="btn btn-line btn-sm" id="recalc" type="button">↻ Recalculate</button></div>
+        <div class="cardhead"><div><h3>Recommended deployment</h3><p>Ten provisional decision zones · simulated opportunity scores</p></div><button class="btn btn-line btn-sm" id="recalc" type="button">↻ Recalculate</button></div>
         <div class="tw"><table><thead><tr><th>Location</th><th>Opportunity</th><th>Eligibility</th><th>Recommendation</th><th>Team</th></tr></thead><tbody id="allocationRows"></tbody></table></div>
         <div class="act"><button class="btn btn-pine mag" id="approve" type="button">Review &amp; approve</button><button class="btn btn-line" id="csv" type="button">Export CSV</button></div>
       </div>
@@ -812,10 +812,15 @@ dialog[open]{animation:pop .5s var(--ease)}
         <h3>Resource constraints</h3><p class="mu">Change inputs to recalculate the draft.</p>
         <div class="field"><div class="rh"><label for="teams">Available activation teams</label><b id="teamLabel">3</b></div><input id="teams" type="range" min="0" max="6" value="3"></div>
         <div class="field"><label for="budget">Total available budget (€)</label><input id="budget" type="number" min="0" step="50" value="450"></div>
+        <div class="field"><label for="costPerTeam">Cost per team / activation (€)</label><input id="costPerTeam" type="number" min="0" step="25" value="300"></div>
+        <div class="field"><label for="maxPerZone">Maximum teams per zone</label><input id="maxPerZone" type="number" min="1" max="10" step="1" value="1"></div>
         <div class="field"><label for="activation">Activation type</label><select id="activation"><option>Outdoor activation</option><option>Indoor promotion</option><option>Mixed activation</option></select></div>
-        <div class="field"><label for="threshold">Minimum opportunity score</label><select id="threshold"><option value="85" selected>85 · Priority only</option><option value="70">70 · Selective</option><option value="60">60 · Balanced</option><option value="50">50 · Broader coverage</option></select></div>
-        <div class="result"><div class="rl"><span>Teams allocated</span><b id="allocated">2 / 3</b></div><div class="rl"><span>Teams retained</span><b id="retained">1</b></div><div class="rl"><span>Budget used</span><b id="used">€300</b></div><div class="rl"><span>Budget retained</span><b id="left">€150</b></div></div>
-        <p class="mu">All costs, scores and team capacities are illustrative assumptions.</p>
+        <div class="field"><label for="threshold">Minimum opportunity score</label><select id="threshold"><option value="85">85 · Very selective</option><option value="70">70 · Selective</option><option value="60" selected>60 · Balanced</option><option value="50">50 · Broader coverage</option></select></div>
+        <div class="field"><label for="excludedZones">Excluded zones (comma-separated)</label><input id="excludedZones" type="text" placeholder="e.g. Phibsborough, Portobello"></div>
+        <div class="field"><label for="weatherMode">Weather operating policy</label><select id="weatherMode"><option value="none">No automated weather restriction</option><option value="manual">Require manual weather review before deployment</option></select></div>
+        <div class="result"><div class="rl"><span>Teams allocated</span><b id="allocated">—</b></div><div class="rl"><span>Teams retained</span><b id="retained">—</b></div><div class="rl"><span>Budget used</span><b id="used">—</b></div><div class="rl"><span>Budget retained</span><b id="left">—</b></div></div>
+        <div class="btnrow" style="margin-top:14px"><button class="btn btn-line btn-sm" id="exportBusiness" type="button">Export my settings</button><button class="btn btn-line btn-sm" id="resetBusiness" type="button">Reset demo assumptions</button></div>
+        <p class="mu">SIMULATED BUSINESS SCENARIO. Starting values, opportunity scores and costs are fictional assumptions. Your edits are saved only in this browser.</p>
       </div>
     </div>
   </div>
@@ -829,19 +834,19 @@ dialog[open]{animation:pop .5s var(--ease)}
       <div data-reveal style="--d:.2s"><p>Explore how a different constraint changes the deployment decision.</p><div style="margin-top:18px"><button class="btn btn-line btn-sm" id="reset" type="button">↺ Reset scenario</button></div></div>
     </div>
     <div class="card panel" data-reveal>
-      <h3>What if only two teams are available?</h3><p class="mu">Change the inputs and compare the revised result against the baseline.</p>
+      <h3>Explore a business scenario</h3><p class="mu">Change the available capacity and budget. This simulator uses fictional baseline assumptions, not verified market demand.</p>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:30px;max-width:760px" class="sc2">
         <div class="field"><div class="rh"><label for="scenarioTeams">Available teams</label><b id="scenarioTeamLabel">2</b></div><input type="range" min="0" max="6" value="2" id="scenarioTeams"></div>
         <div class="field"><label for="scenarioBudget">Scenario budget (€)</label><input type="number" id="scenarioBudget" value="300" min="0" step="50"></div>
       </div>
       <div class="grid sstats"><div class="card"><span class="mu">Teams deployed</span><strong id="sDeploy">2</strong></div><div class="card"><span class="mu">Teams retained</span><strong id="sRetain">0</strong></div><div class="card"><span class="mu">Budget retained</span><strong id="sBudget">€0</strong></div></div>
       <div class="grid cmp">
-        <div class="card"><h3>Baseline · 3 teams</h3><div class="rl"><span>Deployment</span><b>2 locations</b></div><div class="rl"><span>Teams retained</span><b>1</b></div><div class="rl"><span>Budget used</span><b>€300</b></div></div>
+        <div class="card"><h3>Demo baseline</h3><div class="rl"><span>Teams</span><b>3</b></div><div class="rl"><span>Budget</span><b>€1,500</b></div><div class="rl"><span>Cost / team</span><b>€300</b></div></div>
         <div class="card alt"><h3>Scenario · <em id="sLabel">2 teams</em></h3><div class="rl"><span>Deployment</span><b id="sLocations">2 locations</b></div><div class="rl"><span>Teams retained</span><b id="sRetain2">0</b></div><div class="rl"><span>Budget used</span><b id="sUsed">€300</b></div></div>
       </div>
       <div class="btnrow" style="margin-top:26px"><button class="btn btn-pine mag" id="save" type="button">Save scenario</button><button class="btn btn-line" id="apply" type="button">Apply to allocation draft</button></div>
     </div>
-    <div class="card panel" style="margin-top:18px" data-reveal><h3>Decision logic</h3><p class="mu" style="max-width:80ch">The prototype ranks eligible locations by sample opportunity score, then allocates up to the available team and budget limits. Real thresholds must be derived from validated analysis.</p></div>
+    <div class="card panel" style="margin-top:18px" data-reveal><h3>Decision logic</h3><p class="mu" style="max-width:80ch">The prototype ranks provisional zones by fictional opportunity scores, then allocates within user-edited team, budget, cost, per-zone and exclusion constraints. Scores are not computed from historical footfall and are not measured opportunity.</p></div>
   </div>
 </section>
 
@@ -972,8 +977,8 @@ const $ = id => document.getElementById(id), qs = (s, e = document) => e.querySe
 const euro = n => '€' + Number(n).toLocaleString('en-IE');
 
 /* ------------------------------------------------------------------ data (illustrative) */
-const data = [["Henry Street","North city centre",1280,91,"13:00–16:00","high"],["Grafton Street","South city centre",1190,87,"12:00–15:00","high"],["O'Connell Street","Central north",960,74,"12:00–14:00","medium"],["Merrion Square","South-east",710,63,"11:00–14:00","medium"],["Thomas Street","The Liberties",520,48,"14:00–17:00","low"],["St Stephen's Green","South city centre",460,42,"12:00–15:00","low"]];
-const POS = [[390,145],[480,295],[260,290],[565,135],[180,390],[635,385]];
+const data = [["North Retail Core","Dublin candidate zone",0,88,"10:00–18:00","high"],["West Retail Core","Dublin candidate zone",0,84,"10:00–18:00","high"],["Central Liffey & College Green","Dublin candidate zone",0,81,"10:00–18:00","high"],["Grafton & South Retail Core","Dublin candidate zone",0,78,"10:00–18:00","high"],["Baggot Street Corridor","Dublin candidate zone",0,70,"10:00–18:00","medium"],["Grand Canal Street","Dublin candidate zone",0,67,"10:00–18:00","medium"],["Newcomen Bridge","Dublin candidate zone",0,63,"10:00–18:00","medium"],["North Wall Quay & Samuel Beckett Bridge","Dublin candidate zone",0,60,"10:00–18:00","medium"],["Phibsborough","Dublin candidate zone",0,56,"10:00–18:00","low"],["Portobello","Dublin candidate zone",0,53,"10:00–18:00","low"]];
+const POS = [[390,145],[480,295],[260,290],[565,135],[180,390],[635,385],[440,410],[590,420],[130,230],[330,470]];
 const COL = { high: '#f0b43a', medium: '#9fc9d6', low: '#8fa397' };
 const FOOT = [["08:00",125],["09:00",230],["10:00",400],["11:00",590],["12:00",775],["13:00",960],["14:00",1025],["15:00",1150],["16:00",1275],["17:00",1250],["18:00",1000],["19:00",700],["20:00",475]];
 const H = [
@@ -1203,31 +1208,34 @@ function renderWeather() {
 })();
 
 /* ------------------------------------------------------------------ allocation + scenarios */
-function calc(teams, budget, threshold) {
-  let remain = teams, spent = 0;
-  return data.map(d => { let assigned = false; if (d[3] >= threshold && remain > 0 && spent + 150 <= budget) { assigned = true; remain--; spent += 150; } return { name: d[0], score: d[3], assigned, status: assigned ? 'PRIORITISE' : d[3] >= threshold ? 'MAINTAIN' : 'DEPRIORITISE' }; });
+const DEMO_DEFAULTS={teams:3,budget:1500,costPerTeam:300,maxPerZone:1,threshold:60,activation:'Outdoor activation',excludedZones:'',weatherMode:'none'};
+const SETTINGS_KEY='cityside_business_scenario_v1';
+function currentSettings(){return{teams:Math.max(0,Math.floor(+$('teams').value||0)),budget:Math.max(0,+$('budget').value||0),costPerTeam:Math.max(0,+$('costPerTeam').value||0),maxPerZone:Math.max(1,Math.floor(+$('maxPerZone').value||1)),threshold:+$('threshold').value,activation:$('activation').value,excludedZones:$('excludedZones').value,weatherMode:$('weatherMode').value};}
+function saveSettingsLocal(){try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(currentSettings()));}catch(e){}}
+function loadSettingsLocal(){let v={};try{v=JSON.parse(localStorage.getItem(SETTINGS_KEY)||'{}')||{};}catch(e){}const x={...DEMO_DEFAULTS,...v};Object.entries(x).forEach(([k,v])=>{const el=$(k);if(el)el.value=v;});}
+function calc(teams,budget,threshold,costPerTeam=300,maxPerZone=1,excludedZones='',weatherMode='none'){
+ let remain=teams,spent=0;const excluded=new Set(excludedZones.split(',').map(x=>x.trim().toLowerCase()).filter(Boolean));
+ return data.map(d=>{const blocked=excluded.has(d[0].toLowerCase()),score=d[3];let assigned=0,status='DEPRIORITISE';
+ if(blocked)status='EXCLUDED';else if(score<threshold)status='DEPRIORITISE';else if(weatherMode==='manual')status='HOLD · WEATHER REVIEW';
+ else if(remain>0&&costPerTeam===0){assigned=Math.min(maxPerZone,remain);remain-=assigned;status=assigned?'PRIORITISE':'MAINTAIN';}
+ else if(remain>0&&spent+costPerTeam<=budget){assigned=Math.min(maxPerZone,remain,Math.floor((budget-spent)/Math.max(costPerTeam,1)));remain-=assigned;spent+=assigned*costPerTeam;status=assigned?'PRIORITISE':'MAINTAIN';}
+ else status='MAINTAIN';
+ return{name:d[0],score,assigned,status,eligible:!blocked&&score>=threshold};});
 }
-function renderAlloc() {
-  const teams = +$('teams').value, budget = Math.max(0, +$('budget').value || 0), threshold = +$('threshold').value, rows = calc(teams, budget, threshold);
-  const assigned = rows.filter(x => x.assigned).length, used = assigned * 150; alloc = rows;
-  $('teamLabel').textContent = teams; $('allocated').textContent = assigned + ' / ' + teams; $('retained').textContent = teams - assigned;
-  tween($('used'), used, euro); tween($('left'), budget - used, euro);
-  $('allocationRows').innerHTML = rows.map((x, n) => `<tr class="rowin" style="--i:${n}"><td><b>${x.name}</b></td><td>${x.score}/100<span class="mini"><i style="width:${x.score}%"></i></span></td><td><span class="st">Eligible</span></td><td><span class="st ${x.assigned ? '' : x.status === 'MAINTAIN' ? 'warn' : 'neutral'}">${x.status}</span></td><td>${x.assigned ? 'Team assigned' : '—'}</td></tr>`).join('');
-  tween($('kTeams'), teams); tween($('kReserve'), teams - assigned);
-  $('assignedBrief').textContent = assigned + ' of ' + teams; $('reserveBrief').textContent = teams - assigned;
-  const prio = rows.filter(x => x.assigned).length; $('prioBrief').textContent = prio; tween($('kPrio'), prio);
-  HERO.alloc = `footfall is sample data · <b>${assigned}</b> of ${teams} teams assigned`; updateHero();
-}
-['teams', 'budget', 'threshold', 'activation'].forEach(id => $(id).addEventListener('input', renderAlloc));
-$('recalc').addEventListener('click', () => { renderAlloc(); say('Allocation recalculated using sample rules.'); });
-function scenario() {
-  const teams = +$('scenarioTeams').value, budget = Math.max(0, +$('scenarioBudget').value || 0), r = calc(teams, budget, +$('threshold').value), n = r.filter(x => x.assigned).length, used = n * 150;
-  $('scenarioTeamLabel').textContent = teams; tween($('sDeploy'), n); tween($('sRetain'), teams - n); tween($('sBudget'), budget - used, euro);
-  $('sLabel').textContent = teams + ' teams'; $('sLocations').textContent = n + ' locations'; $('sRetain2').textContent = teams - n; $('sUsed').textContent = euro(used);
-}
-$('threshold').addEventListener('input', scenario); $('scenarioTeams').addEventListener('input', scenario); $('scenarioBudget').addEventListener('input', scenario);
-$('reset').addEventListener('click', () => { $('scenarioTeams').value = 2; $('scenarioBudget').value = 300; scenario(); say('Scenario reset.'); });
-
+function renderAlloc(){const x=currentSettings(),rows=calc(x.teams,x.budget,x.threshold,x.costPerTeam,x.maxPerZone,x.excludedZones,x.weatherMode),assigned=rows.reduce((a,r)=>a+r.assigned,0),used=assigned*x.costPerTeam;alloc=rows;
+ $('teamLabel').textContent=x.teams;$('allocated').textContent=assigned+' / '+x.teams;$('retained').textContent=x.teams-assigned;tween($('used'),used,euro);tween($('left'),x.budget-used,euro);
+ $('allocationRows').innerHTML=rows.map((r,n)=>`<tr class="rowin" style="--i:${n}"><td><b>${r.name}</b></td><td>${r.score}/100<span class="mini"><i style="width:${r.score}%"></i></span><small class="mu">Simulated score</small></td><td><span class="st ${r.eligible?'':'neutral'}">${r.eligible?'Eligible':'Not eligible'}</span></td><td><span class="st ${r.status==='PRIORITISE'?'':r.status==='MAINTAIN'?'warn':'neutral'}">${r.status}</span></td><td>${r.assigned?r.assigned+' team(s)':'—'}</td></tr>`).join('');
+ tween($('kTeams'),x.teams);tween($('kReserve'),x.teams-assigned);$('assignedBrief').textContent=assigned+' of '+x.teams;$('reserveBrief').textContent=x.teams-assigned;$('prioBrief').textContent=assigned;tween($('kPrio'),assigned);HERO.alloc=`SIMULATED · <b>${assigned}</b> of ${x.teams} teams allocated`;updateHero();saveSettingsLocal();}
+['teams','budget','costPerTeam','maxPerZone','threshold','activation','excludedZones','weatherMode'].forEach(id=>$(id).addEventListener('input',()=>{renderAlloc();scenario();}));
+$('recalc').addEventListener('click',()=>{renderAlloc();say('Allocation recalculated from your editable business assumptions.');});
+function scenario(){const x=currentSettings(),teams=Math.max(0,Math.floor(+$('scenarioTeams').value||0)),budget=Math.max(0,+$('scenarioBudget').value||0),r=calc(teams,budget,x.threshold,x.costPerTeam,x.maxPerZone,x.excludedZones,x.weatherMode),n=r.reduce((a,v)=>a+v.assigned,0),used=n*x.costPerTeam;
+ $('scenarioTeamLabel').textContent=teams;tween($('sDeploy'),n);tween($('sRetain'),teams-n);tween($('sBudget'),budget-used,euro);$('sLabel').textContent=teams+' teams';$('sLocations').textContent=n+' zones';$('sRetain2').textContent=teams-n;$('sUsed').textContent=euro(used);}
+$('scenarioTeams').addEventListener('input',scenario);$('scenarioBudget').addEventListener('input',scenario);
+$('reset').addEventListener('click',()=>{$('scenarioTeams').value=2;$('scenarioBudget').value=600;scenario();say('Scenario reset.');});
+$('exportBusiness').addEventListener('click',()=>{const blob=new Blob([JSON.stringify({label:'SIMULATED / USER-EDITABLE BUSINESS ASSUMPTIONS',settings:currentSettings(),saved_at:new Date().toISOString()},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='cityside-business-settings.json';a.click();URL.revokeObjectURL(a.href);say('Your business settings were exported.');});
+$('resetBusiness').addEventListener('click',()=>{Object.entries(DEMO_DEFAULTS).forEach(([k,v])=>{const el=$(k);if(el)el.value=v;});renderAlloc();scenario();say('Demo assumptions restored.');});
+$('save').addEventListener('click',()=>{const x=currentSettings(),n=alloc.reduce((a,r)=>a+r.assigned,0);H.unshift({t:nowStr(),d:'User-edited simulated scenario',teams:x.teams,out:n+' allocated · '+(x.teams-n)+' retained',st:'Saved · local',cls:'neutral'});renderHistory();say('Scenario saved in this browser session.');});
+$('apply').addEventListener('click',()=>{$('teams').value=$('scenarioTeams').value;$('budget').value=$('scenarioBudget').value;renderAlloc();page('allocation');say('Scenario applied to allocation draft.');});
 /* history log */
 function nowStr() { return new Date().toLocaleDateString('en-IE', { day: 'numeric', month: 'short', year: 'numeric' }) + ' · ' + new Date().toLocaleTimeString('en-IE', { hour: '2-digit', minute: '2-digit' }); }
 function renderHistory() {
@@ -1373,7 +1381,7 @@ document.addEventListener('pointerleave', () => { qa('.tilt,.mag').forEach(x => 
 })();
 
 /* ------------------------------------------------------------------ init */
-initMap(); renderLocations(); renderDetail(); renderAlloc(); scenario(); renderHistory(); loadWeather();
+initMap(); renderLocations(); renderDetail(); loadSettingsLocal(); $('scenarioTeams').value=2; $('scenarioBudget').value=600; renderAlloc(); scenario(); renderHistory(); loadWeather();
 })();
 </script>
 </body>
