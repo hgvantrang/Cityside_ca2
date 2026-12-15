@@ -998,3 +998,354 @@ const TILES = {
   sat:     { url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', att: 'Tiles © Esri — Source: Esri, Maxar, Earthstar Geographics', max: 19, sub: 'abc' }
 };
 let selected = 0, map = null, tileLayer = null, glowG = null, ringL = null, markers = [];
+function setStyle(k) {
+  if (!map) return; if (tileLayer) map.removeLayer(tileLayer);
+  const t = TILES[k]; tileLayer = L.tileLayer(t.url, { attribution: t.att, maxZoom: t.max, subdomains: t.sub }).addTo(map); tileLayer.bringToBack();
+  $('mapcard').dataset.style = k;
+}
+function initMap() {
+  if (!window.L) { $('mapfail').hidden = false; return; }
+  map = L.map($('lmap'), { zoomControl: false, scrollWheelZoom: false, dragging: !L.Browser.mobile, tap: false });
+  L.control.zoom({ position: 'bottomright' }).addTo(map);
+  setStyle('night');
+  map.fitBounds(L.latLngBounds(LL).pad(.28));
+  glowG = L.layerGroup(data.map((d, i) => L.circle(LL[i], { radius: d[3] * 3.4, stroke: false, fillColor: '#f0b43a', fillOpacity: .09 + d[3] / 700, interactive: false }))).addTo(map);
+  ringL = L.circle(LL[selected], { radius: 400, color: '#ffffff', weight: 1.4, dashArray: '4 7', fill: false, interactive: false }).addTo(map);
+  markers = data.map((d, i) => {
+    const m = L.marker(LL[i], { icon: L.divIcon({ className: 'lm', iconSize: [0, 0], html: `<div class="pin${i === selected ? ' sel' : ''}" data-i="${i}" style="--c:${COL[d[5]]};--s:${Math.round(12 + d[3] / 8)}px;--dl:${(i * .45).toFixed(2)}s"><span class="ring"></span><span class="core"></span><b>${d[0]}</b></div>` }), keyboard: true, title: d[0] + ', opportunity score ' + d[3] });
+    m.on('click', () => select(i, true)); return m.addTo(map);
+  });
+  setTimeout(() => map.invalidateSize(), 500); addEventListener('resize', () => map.invalidateSize());
+}
+const lvl = d => d[5] === 'high' ? '' : d[5] === 'medium' ? 'warn' : 'neutral';
+const status = d => d[3] >= 85 ? 'PRIORITISE' : d[3] >= 60 ? 'MAINTAIN' : 'DEPRIORITISE';
+function renderDetail() {
+  const d = data[selected], box = $('detail'), ph = PH[selected];
+  const photo = ph ? `<figure class="pol sm"><i class="tape"></i><div class="ph"><img src="${wikiImg(ph.f)}" alt="${ph.cap}" loading="lazy" onerror="this.remove()"></div><figcaption><span class="hand">${ph.cap}</span><small>${ph.by} · ${ph.lic}</small></figcaption></figure>` : `<div class="hand nophoto">No street photo in the field notes yet ✎</div>`;
+  box.innerHTML = `${photo}<span class="st ${lvl(d)}">● ${d[5] === 'medium' ? 'Moderate' : d[5][0].toUpperCase() + d[5].slice(1)} opportunity</span>
+    <div class="nm">${d[0]}</div><div class="ar2">${d[1]} · sample values</div>
+    <div class="sc"><span id="dScore">0</span><small> / 100</small></div>
+    <div class="bar"><i id="dBar" style="width:0"></i></div>
+    <div class="dgrid"><div><small>Avg hourly footfall</small><b>${d[2].toLocaleString('en-IE')}</b></div><div><small>Peak window</small><b>${d[4]}</b></div><div><small>Suggested status</small><b>${status(d)}</b></div><div><small>Rank</small><b>#${[...data].sort((a, b) => b[3] - a[3]).findIndex(x => x === d) + 1} of ${data.length}</b></div></div>
+    <div class="ll">≈ ${LL[selected][0].toFixed(4)}° N, ${Math.abs(LL[selected][1]).toFixed(4)}° W · approximate street position, not a verified counter</div>`;
+  $('dScore').dataset.v = 0; tween($('dScore'), d[3]);
+  requestAnimationFrame(() => { const b = $('dBar'); if (b) b.style.width = d[3] + '%'; });
+}
+function select(i, fly) {
+  selected = i;
+  qa('.pin').forEach(x => x.classList.toggle('sel', +x.dataset.i === i));
+  qa('.rk').forEach(x => x.classList.toggle('on', +x.dataset.pick === i));
+  if (ringL) ringL.setLatLng(LL[i]);
+  if (map && fly && map.getSize().x > 0) { try { map.flyTo(LL[i], Math.max(map.getZoom(), 16), { duration: RM ? 0 : .9 }); } catch (e) { map.setView(LL[i], 16); } }
+  renderDetail();
+}
+function renderLocations() {
+  const q = $('search').value.toLowerCase(), f = $('filter').value;
+  const a = data.map((d, i) => ({ d, i })).filter(({ d }) => (d[0] + ' ' + d[1]).toLowerCase().includes(q) && (f === 'all' || d[5] === f));
+  $('ranks').innerHTML = a.map(({ d, i }, n) => `<div class="rk ${i === selected ? 'on' : ''}" data-pick="${i}"><span class="n">0${n + 1}</span><div><b>${d[0]}</b><small>${d[1]} · score ${d[3]}</small><div class="bar"><i style="width:${d[3]}%"></i></div></div></div>`).join('') || '<p class="mu" style="color:rgba(255,255,255,.6)">No matching locations.</p>';
+  $('locationRows').innerHTML = a.map(({ d, i }, n) => `<tr class="rowin" style="--i:${n}" data-pick="${i}"><td><b>${d[0]}</b><span class="sub">${d[1]}</span></td><td>${d[2].toLocaleString('en-IE')}</td><td><b>${d[3]}/100</b></td><td>${d[4]}</td><td><span class="st ${lvl(d)}">${d[5]}</span></td><td>${status(d)}</td></tr>`).join('') || '<tr><td colspan="6">No matching locations.</td></tr>';
+  qa('[data-pick]').forEach(x => x.addEventListener('click', () => select(+x.dataset.pick, true)));
+  const keep = new Set(a.map(x => x.i));
+  markers.forEach((m, i) => m.setOpacity(keep.has(i) ? 1 : .2));
+}
+$('search').addEventListener('input', renderLocations); $('filter').addEventListener('change', renderLocations);
+qa('[data-mapstyle]').forEach(b => b.addEventListener('click', () => { qa('[data-mapstyle]').forEach(x => x.classList.toggle('active', x === b)); setStyle(b.dataset.mapstyle); }));
+qa('[data-mapmode]').forEach(btn => btn.addEventListener('click', () => {
+  btn.classList.toggle('active'); const on = btn.classList.contains('active'), mode = btn.dataset.mapmode;
+  if (mode === 'labels') $('mapcard').classList.toggle('no-labels', !on);
+  if (map && mode === 'heat') on ? glowG.addTo(map) : map.removeLayer(glowG);
+  if (map && mode === 'ring') on ? ringL.addTo(map) : map.removeLayer(ringL);
+}));
+
+/* ------------------------------------------------------------------ footfall chart */
+(function chart() {
+  const W = 640, Hh = 250, x0 = 46, x1 = 620, y0 = 24, y1 = 206, max = 1500;
+  const X = i => x0 + (x1 - x0) * i / (FOOT.length - 1), Y = v => y1 - (y1 - y0) * v / max;
+  const pts = FOOT.map((f, i) => [X(i), Y(f[1])]);
+  let d = `M${pts[0][0]},${pts[0][1]}`;
+  for (let i = 0; i < pts.length - 1; i++) { const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2; d += `C${(p1[0] + (p2[0] - p0[0]) / 6).toFixed(1)},${(p1[1] + (p2[1] - p0[1]) / 6).toFixed(1)} ${(p2[0] - (p3[0] - p1[0]) / 6).toFixed(1)},${(p2[1] - (p3[1] - p1[1]) / 6).toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`; }
+  const box = $('chartbox');
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Illustrative hourly pedestrian footfall rising to a peak around 16:00">
+    <defs><linearGradient id="cfill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#b8472a" stop-opacity=".3"/><stop offset="1" stop-color="#b8472a" stop-opacity="0"/></linearGradient></defs>
+    <g stroke="#e6d8bc">${[0, 500, 1000, 1500].map(v => `<path d="M${x0} ${Y(v)}H${x1}"/>`).join('')}</g>
+    ${[0, 500, 1000, 1500].map(v => `<text x="${x0 - 10}" y="${Y(v) + 4}" text-anchor="end">${v ? (v / 1000) + 'k' : '0'}</text>`).join('')}
+    ${[0, 3, 6, 9, 12].map(i => `<text x="${X(i)}" y="${Hh - 18}" text-anchor="middle">${FOOT[i][0]}</text>`).join('')}
+    <path class="area" d="${d} L${x1},${y1} L${x0},${y1}Z" fill="url(#cfill)"/>
+    <path class="ln" pathLength="1" d="${d}"/>
+    <g class="cross"><line id="cl" y1="${y0}" y2="${y1}" stroke="#b8472a" stroke-dasharray="3 4"/><circle id="cc" r="6" fill="#f0b43a" stroke="#10302a" stroke-width="2.5"/></g>
+    <rect id="chit" x="${x0}" y="${y0 - 10}" width="${x1 - x0}" height="${y1 - y0 + 20}" fill="transparent"/>
+  </svg><div class="tip" id="tip"></div>`;
+  const svg = qs('svg', box), hit = $('chit'), tip = $('tip');
+  function move(e) {
+    const r = svg.getBoundingClientRect(), px = ((e.clientX ?? e.touches?.[0]?.clientX) - r.left) / r.width * W;
+    const i = Math.max(0, Math.min(FOOT.length - 1, Math.round((px - x0) / (x1 - x0) * (FOOT.length - 1))));
+    $('cl').setAttribute('x1', X(i)); $('cl').setAttribute('x2', X(i)); $('cc').setAttribute('cx', X(i)); $('cc').setAttribute('cy', Y(FOOT[i][1]));
+    tip.textContent = FOOT[i][0] + ' · ' + FOOT[i][1].toLocaleString('en-IE') + ' / hr';
+    tip.style.left = (X(i) / W * r.width + (box.clientWidth - r.width) / 2) + 'px'; tip.style.top = (Y(FOOT[i][1]) / Hh * r.height + 6) + 'px';
+    box.classList.add('hov');
+  }
+  hit.addEventListener('pointermove', move); hit.addEventListener('pointerdown', move);
+  hit.addEventListener('pointerleave', () => box.classList.remove('hov'));
+  box.insertAdjacentHTML('beforeend', '<div class="note" style="left:44%;top:-6px">peak around 4pm<svg viewBox="0 0 46 40"><path d="M4 6C20 2 34 10 40 30M40 30l-8-5M40 30l2-9"/></svg></div>');
+})();
+
+/* ------------------------------------------------------------------ live weather (Open-Meteo) + calendar */
+const HERO = { alloc: '', wx: 'Weather loading' };
+function updateHero() { $('heroLive').innerHTML = HERO.wx + ' · ' + HERO.alloc; }
+const WX_KIND = c => c === 0 ? ['clear', 'Clear sky'] : c === 1 ? ['clear', 'Mainly clear'] : c === 2 ? ['partly', 'Partly cloudy'] : c === 3 ? ['cloud', 'Overcast'] : (c === 45 || c === 48) ? ['fog', 'Fog'] : (c >= 51 && c <= 57) ? ['drizzle', 'Drizzle'] : (c >= 61 && c <= 67) ? ['rain', 'Rain'] : (c >= 71 && c <= 77) ? ['snow', 'Snow'] : (c >= 80 && c <= 82) ? ['rain', 'Rain showers'] : (c === 85 || c === 86) ? ['snow', 'Snow showers'] : c >= 95 ? ['storm', 'Thunderstorm'] : ['cloud', 'Cloudy'];
+function wxIcon(kind, day) {
+  const sun = '<g class="sunr"><circle cx="32" cy="32" r="9" fill="#f0b43a"/>' + [0,1,2,3,4,5,6,7].map(i => `<line x1="32" y1="15" x2="32" y2="20" transform="rotate(${i * 45} 32 32)" stroke="#f0b43a" stroke-width="3" stroke-linecap="round"/>`).join('') + '</g>';
+  const moon = '<path d="M38 12a19 19 0 1 0 14 32A16 16 0 0 1 38 12z" fill="#f4ecd6"/>';
+  const cloud = (f) => `<g class="cld" fill="${f}"><circle cx="23" cy="40" r="9"/><circle cx="34" cy="34" r="12"/><circle cx="46" cy="41" r="8"/><rect x="15" y="40" width="39" height="9" rx="4.5"/></g>`;
+  const drops = '<g class="dr" stroke="#6fb0d4" stroke-width="3" stroke-linecap="round"><line x1="22" y1="53" x2="20" y2="58" style="animation-delay:0s"/><line x1="33" y1="53" x2="31" y2="58" style="animation-delay:.35s"/><line x1="44" y1="53" x2="42" y2="58" style="animation-delay:.7s"/></g>';
+  const flakes = '<g class="sn" fill="#fff"><circle cx="22" cy="55" r="2" style="animation-delay:0s"/><circle cx="33" cy="55" r="2" style="animation-delay:.8s"/><circle cx="44" cy="55" r="2" style="animation-delay:1.6s"/></g>';
+  let inner;
+  if (kind === 'clear') inner = day ? sun : moon;
+  else if (kind === 'partly') inner = `<g transform="translate(-8 -8) scale(.8)">${day ? sun : moon}</g>` + cloud('#f4efe4');
+  else if (kind === 'cloud') inner = cloud('#d6d0c0');
+  else if (kind === 'fog') inner = cloud('#e6dfcd') + '<g class="fg" stroke="#e6dfcd" stroke-width="3" stroke-linecap="round"><line x1="14" y1="52" x2="50" y2="52"/><line x1="20" y1="58" x2="56" y2="58"/></g>';
+  else if (kind === 'drizzle' || kind === 'rain') inner = cloud('#c4beac') + drops;
+  else if (kind === 'snow') inner = cloud('#d9d4c6') + flakes;
+  else inner = cloud('#9d9784') + '<polygon class="bolt" points="35,44 27,56 33,56 30,64 42,50 35,50 39,44" fill="#f0b43a"/>';
+  return `<svg viewBox="0 0 64 64" role="img" aria-label="${kind}">${inner}</svg>`;
+}
+const COMPASS = ['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
+const dirName = d => COMPASS[Math.round(d / 22.5) % 16];
+const T = s => { const m = s.match(/(\d+)-(\d+)-(\d+)T(\d+):(\d+)/); return Date.UTC(+m[1], m[2] - 1, +m[3], +m[4], +m[5]); };
+const hm = ms => { const d = new Date(ms); return String(d.getUTCHours()).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0'); };
+let wxNow = null, wxRaw = null;
+const WX_SAMPLE = { temp: 8, feel: null, hum: null, rain: 0.6, wind: 18, gust: 29, dir: null, code: 80, day: true, live: false };
+async function loadWeather() {
+  const url = 'https://api.open-meteo.com/v1/forecast?latitude=53.3498&longitude=-6.2603&current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,wind_speed_10m,wind_gusts_10m,wind_direction_10m,is_day&hourly=temperature_2m,precipitation_probability,precipitation,weather_code&daily=sunrise,sunset&timezone=Europe%2FDublin&forecast_days=2&wind_speed_unit=kmh';
+  try {
+    const r = await fetch(url); if (!r.ok) throw new Error('HTTP ' + r.status); const j = await r.json(); const c = j.current;
+    wxRaw = j; wxNow = { temp: c.temperature_2m, feel: c.apparent_temperature, hum: c.relative_humidity_2m, rain: c.precipitation, wind: c.wind_speed_10m, gust: c.wind_gusts_10m, dir: c.wind_direction_10m, code: c.weather_code, day: !!c.is_day, live: true };
+  } catch (e) { console.warn('Live weather unavailable, showing labelled sample values.', e); wxRaw = null; wxNow = WX_SAMPLE; }
+  renderWeather();
+}
+function renderWeather() {
+  const w = wxNow, [kind, desc] = WX_KIND(w.code), live = w.live, rd = Math.round;
+  const chip = (el, txt, cls) => { el.textContent = txt; el.className = 'st ' + cls + (live ? ' chip-live' : ''); };
+  // overview snapshot
+  $('wxsT').textContent = rd(w.temp) + '°'; $('wxsIcon').innerHTML = wxIcon(kind, w.day);
+  $('wxsLoc').textContent = 'Dublin City Centre · ' + desc; chip($('wxsChip'), live ? 'Live' : 'Sample', live ? '' : 'warn');
+  $('wxsSrc').textContent = live ? 'Open-Meteo model data · not Met Éireann observations' : 'Sample snapshot · live feed unavailable';
+  $('wxsRain').textContent = w.rain.toFixed(1) + ' mm'; $('wxsWind').textContent = rd(w.wind) + ' km/h'; $('wxsGust').textContent = rd(w.gust) + ' km/h';
+  // banner
+  $('wxBigT').textContent = rd(w.temp) + '°'; $('wxDesc').textContent = desc + ' · Dublin'; $('wxBigIcon').innerHTML = wxIcon(kind, w.day).replace('<svg', '<svg class="wx-icon"');
+  chip($('wxChip'), live ? 'Live · Open-Meteo model' : 'Sample · live feed unavailable', live ? '' : 'warn');
+  const box = $('wx'); box.classList.toggle('is-rain', kind === 'rain' || kind === 'drizzle' || kind === 'storm' || w.rain > 0); box.classList.toggle('is-snow', kind === 'snow'); box.classList.toggle('is-fog', kind === 'fog');
+  // KPIs
+  tween($('wTemp'), w.temp, v => rd(v) + '°C'); $('wTempH').textContent = live ? 'Feels like ' + rd(w.feel) + '° · humidity ' + rd(w.hum) + '%' : 'Sample observation';
+  tween($('wRain'), w.rain, v => v.toFixed(1) + ' mm'); $('wRainH').textContent = live ? 'Current hour · model estimate' : 'Interval not verified';
+  tween($('wWind'), w.wind, v => rd(v) + ' km/h'); $('wWindH').textContent = live ? 'Gusts ' + rd(w.gust) + ' km/h · from the ' + dirName(w.dir) : 'Sample observation';
+  // hero + assistant context
+  HERO.wx = live ? `Live Dublin weather <b>${rd(w.temp)}°</b> ${desc.toLowerCase()}` : 'Weather: sample values'; updateHero();
+  $('srcWx').className = 'st ' + (live ? '' : 'warn'); $('srcWx').textContent = live ? 'Live · model forecast' : 'Sample · feed unavailable';
+  if (!live) { $('hours').innerHTML = '<p class="hint2">The live forecast could not be loaded, so no hourly forecast is shown. Sample current conditions only.</p>'; $('sun').innerHTML = '<p class="hint2" style="padding:0">Daylight times need the live feed.</p>'; chip($('hoursChip'), 'Unavailable', 'warn'); return; }
+  const h = wxRaw.hourly, d = wxRaw.daily, cur = T(wxRaw.current.time);
+  const isDayAt = t => d.sunrise.some((r, k) => t >= T(r) && t <= T(d.sunset[k]));
+  let i0 = h.time.findIndex(t => cur >= T(t) && cur < T(t) + 36e5); if (i0 < 0) i0 = 0;
+  let html = '';
+  for (let k = 0; k < 24 && i0 + k < h.time.length; k++) {
+    const i = i0 + k, t = T(h.time[i]), p = h.precipitation_probability[i] ?? 0, mm = h.precipitation[i] ?? 0;
+    html += `<div class="hr${k === 0 ? ' now' : ''}"><div class="t">${k === 0 ? 'NOW' : hm(t)}</div>${wxIcon(WX_KIND(h.weather_code[i])[0], isDayAt(t))}<b>${rd(h.temperature_2m[i])}°</b><div class="pp" title="Chance of rain"><i style="width:${p}%"></i></div><small>${p}% · ${mm.toFixed(1)} mm</small></div>`;
+  }
+  $('hours').innerHTML = html; chip($('hoursChip'), 'Live', '');
+  // daylight arc
+  const rise = T(d.sunrise[0]), set = T(d.sunset[0]), len = set - rise, f = (cur - rise) / len, fc = Math.max(0, Math.min(1, f));
+  const cx = 160, cy = 112, rx = 130, ry = 86, pt = ff => [cx - rx * Math.cos(Math.PI * ff), cy - ry * Math.sin(Math.PI * ff)], [sx, sy] = pt(fc), up = f >= 0 && f <= 1;
+  const dl = Math.floor(len / 36e5) + 'h ' + String(Math.round(len % 36e5 / 6e4)).padStart(2, '0') + 'm', arc = `M${cx - rx} ${cy}A${rx} ${ry} 0 0 1 ${cx + rx} ${cy}`;
+  $('sun').innerHTML = `<svg viewBox="0 0 320 150" role="img" aria-label="Sunrise at ${hm(rise)}, sunset at ${hm(set)}"><path d="${arc}" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="2" stroke-dasharray="3 6"/><path pathLength="1" d="${arc}" fill="none" stroke="#f0b43a" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="${fc} 1"/><line x1="14" y1="${cy}" x2="306" y2="${cy}" stroke="rgba(255,255,255,.25)"/>${up ? `<circle cx="${sx}" cy="${sy}" r="11" fill="#f0b43a"/><circle cx="${sx}" cy="${sy}" r="19" fill="#f0b43a" opacity=".22"/>` : `<circle cx="${sx}" cy="${cy}" r="8" fill="none" stroke="#f0b43a" stroke-width="2"/>`}<text x="30" y="132">↑ ${hm(rise)}</text><text x="290" y="132" text-anchor="end">↓ ${hm(set)}</text><text class="big" x="160" y="96" text-anchor="middle">${dl}</text><text x="160" y="116" text-anchor="middle">${up ? 'of daylight today' : f < 0 ? 'sun not up yet' : 'sun has set'}</text></svg>`;
+  // context tiles
+  $('cDay').textContent = dl; $('cDayN').textContent = 'Sunrise ' + hm(rise) + ' · sunset ' + hm(set) + ' · Dublin';
+  $('cFeel').textContent = rd(w.feel) + '°C'; $('cFeelN').textContent = 'Humidity ' + rd(w.hum) + '% · wind ' + rd(w.wind) + ' km/h from the ' + dirName(w.dir);
+}
+(function calendar() {
+  const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Dublin' }), [y, m, d] = today.split('-').map(Number), t0 = Date.UTC(y, m - 1, d);
+  const HOLS = [['Christmas Day', '2026-12-25'], ['St Stephen’s Day', '2026-12-26'], ['New Year’s Day', '2027-01-01'], ['St Brigid’s Day', '2027-02-01'], ['St Patrick’s Day', '2027-03-17']];
+  const next = HOLS.map(([n, s]) => { const [yy, mm, dd] = s.split('-').map(Number); return { n, ms: Date.UTC(yy, mm - 1, dd) }; }).find(h => h.ms >= t0);
+  if (!next) return;
+  const days = Math.round((next.ms - t0) / 864e5), when = days === 0 ? 'today' : days === 1 ? 'tomorrow' : 'in ' + days + ' days';
+  $('cHol').textContent = next.n;
+  let note = new Date(next.ms).toLocaleDateString('en-IE', { day: 'numeric', month: 'long', timeZone: 'UTC' }) + ' · ' + when + ' · Irish public holiday';
+  const xmas = Date.UTC(y, 11, 25); if (t0 < xmas) note += ' · ' + Math.round((xmas - t0) / 864e5) + ' days to Christmas';
+  $('cHolN').textContent = note;
+})();
+
+/* ------------------------------------------------------------------ allocation + scenarios */
+function calc(teams, budget, threshold) {
+  let remain = teams, spent = 0;
+  return data.map(d => { let assigned = false; if (d[3] >= threshold && remain > 0 && spent + 150 <= budget) { assigned = true; remain--; spent += 150; } return { name: d[0], score: d[3], assigned, status: assigned ? 'PRIORITISE' : d[3] >= threshold ? 'MAINTAIN' : 'DEPRIORITISE' }; });
+}
+function renderAlloc() {
+  const teams = +$('teams').value, budget = Math.max(0, +$('budget').value || 0), threshold = +$('threshold').value, rows = calc(teams, budget, threshold);
+  const assigned = rows.filter(x => x.assigned).length, used = assigned * 150; alloc = rows;
+  $('teamLabel').textContent = teams; $('allocated').textContent = assigned + ' / ' + teams; $('retained').textContent = teams - assigned;
+  tween($('used'), used, euro); tween($('left'), budget - used, euro);
+  $('allocationRows').innerHTML = rows.map((x, n) => `<tr class="rowin" style="--i:${n}"><td><b>${x.name}</b></td><td>${x.score}/100<span class="mini"><i style="width:${x.score}%"></i></span></td><td><span class="st">Eligible</span></td><td><span class="st ${x.assigned ? '' : x.status === 'MAINTAIN' ? 'warn' : 'neutral'}">${x.status}</span></td><td>${x.assigned ? 'Team assigned' : '—'}</td></tr>`).join('');
+  tween($('kTeams'), teams); tween($('kReserve'), teams - assigned);
+  $('assignedBrief').textContent = assigned + ' of ' + teams; $('reserveBrief').textContent = teams - assigned;
+  const prio = rows.filter(x => x.assigned).length; $('prioBrief').textContent = prio; tween($('kPrio'), prio);
+  HERO.alloc = `footfall is sample data · <b>${assigned}</b> of ${teams} teams assigned`; updateHero();
+}
+['teams', 'budget', 'threshold', 'activation'].forEach(id => $(id).addEventListener('input', renderAlloc));
+$('recalc').addEventListener('click', () => { renderAlloc(); say('Allocation recalculated using sample rules.'); });
+function scenario() {
+  const teams = +$('scenarioTeams').value, budget = Math.max(0, +$('scenarioBudget').value || 0), r = calc(teams, budget, +$('threshold').value), n = r.filter(x => x.assigned).length, used = n * 150;
+  $('scenarioTeamLabel').textContent = teams; tween($('sDeploy'), n); tween($('sRetain'), teams - n); tween($('sBudget'), budget - used, euro);
+  $('sLabel').textContent = teams + ' teams'; $('sLocations').textContent = n + ' locations'; $('sRetain2').textContent = teams - n; $('sUsed').textContent = euro(used);
+}
+$('threshold').addEventListener('input', scenario); $('scenarioTeams').addEventListener('input', scenario); $('scenarioBudget').addEventListener('input', scenario);
+$('reset').addEventListener('click', () => { $('scenarioTeams').value = 2; $('scenarioBudget').value = 300; scenario(); say('Scenario reset.'); });
+
+/* history log */
+function nowStr() { return new Date().toLocaleDateString('en-IE', { day: 'numeric', month: 'short', year: 'numeric' }) + ' · ' + new Date().toLocaleTimeString('en-IE', { hour: '2-digit', minute: '2-digit' }); }
+function renderHistory() {
+  $('historyRows').innerHTML = H.map((h, n) => `<tr class="rowin" style="--i:${n}"><td>${h.t}</td><td>${h.d}</td><td>${h.teams}</td><td>${h.out}</td><td><span class="st ${h.cls}">${h.st}</span></td></tr>`).join('');
+}
+$('save').addEventListener('click', () => {
+  const teams = +$('scenarioTeams').value, n = calc(teams, +$('scenarioBudget').value || 0, +$('threshold').value).filter(x => x.assigned).length;
+  H.unshift({ t: nowStr(), d: 'Scenario saved (' + teams + ' teams)', teams, out: n + ' allocated · ' + (teams - n) + ' retained', st: 'Saved · session', cls: 'neutral' }); renderHistory();
+  say('Scenario saved for this browser session only.');
+});
+$('apply').addEventListener('click', () => { $('teams').value = $('scenarioTeams').value; $('budget').value = $('scenarioBudget').value; renderAlloc(); page('allocation'); say('Scenario copied into allocation draft.'); });
+
+/* approve dialog */
+const dlg = $('confirm');
+function recordApproval() {
+  const teams = +$('teams').value, n = alloc.filter(x => x.assigned).length;
+  H.unshift({ t: nowStr(), d: 'Allocation draft approved (prototype)', teams, out: n + ' allocated · ' + (teams - n) + ' retained', st: 'Approved · local', cls: '' }); renderHistory();
+  say('Prototype approval recorded locally. No staff dispatched.');
+}
+$('approve').addEventListener('click', () => { if (dlg.showModal) dlg.showModal(); else if (confirm('Record this illustrative draft as approved in this local prototype? No staff will be dispatched.')) recordApproval(); });
+$('cf-no').addEventListener('click', () => dlg.close());
+$('cf-ok').addEventListener('click', () => { dlg.close(); recordApproval(); });
+$('refresh').addEventListener('click', () => say('No live data connection yet. This view uses sample values.'));
+
+/* CSV */
+function csv(file, headers, rows) {
+  const s = [headers, ...rows].map(r => r.map(v => '"' + String(v ?? '').replace(/"/g, '""') + '"').join(',')).join('\n'), u = URL.createObjectURL(new Blob([s], { type: 'text/csv' })), a = document.createElement('a');
+  a.href = u; a.download = file; a.click(); URL.revokeObjectURL(u); say('CSV export prepared.');
+}
+$('csv').addEventListener('click', () => csv('dublin-retail-allocation-demo.csv', ['Location', 'Score', 'Recommendation', 'Assigned'], alloc.map(x => [x.name, x.score, x.status, x.assigned ? 'Yes' : 'No'])));
+const REPORTS = {
+  footfall: () => ['footfall-sample.csv', ['Hour', 'Illustrative footfall'], FOOT.map(f => [f[0], f[1]])],
+  locations: () => ['locations-sample.csv', ['Location', 'Area', 'Avg hourly footfall', 'Score', 'Peak window', 'Level'], data.map(x => [x[0], x[1], x[2], x[3], x[4], x[5]])],
+  allocation: () => ['allocation-sample.csv', ['Location', 'Score', 'Recommendation', 'Assigned'], alloc.map(x => [x.name, x.score, x.status, x.assigned ? 'Yes' : 'No'])],
+  history: () => ['decision-log-sample.csv', ['Date', 'Decision', 'Teams', 'Outcome', 'Status'], H.map(h => [h.t, h.d, h.teams, h.out, h.st])]
+};
+qa('.report').forEach(b => b.addEventListener('click', () => csv(...(a => [a[0], a[1], a[2]])(REPORTS[b.dataset.report]()))));
+
+/* ------------------------------------------------------------------ assistant (local, rule-based) */
+(function () {
+  const ap = $('ap'), scrim = $('ascrim'), stream = $('cs'), input = $('ci');
+  const open = () => { ap.classList.add('open'); scrim.classList.add('open'); setTimeout(() => input.focus(), 250); };
+  const close = () => { ap.classList.remove('open'); scrim.classList.remove('open'); };
+  $('al').addEventListener('click', open); $('navAsk').addEventListener('click', open); $('ax').addEventListener('click', close); scrim.addEventListener('click', close);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { close(); closeMenu(); } });
+  function add(text, who) { const w = document.createElement('div'); w.className = 'cm2 ' + who; const b = document.createElement('div'); b.className = 'cb'; b.textContent = text; const m = document.createElement('small'); m.textContent = who === 'user' ? 'You · now' : 'Cityside · just now'; w.append(b, m); stream.append(w); stream.scrollTop = stream.scrollHeight; return w; }
+  function answer(q) {
+    const s = q.toLowerCase(), top = data.slice().sort((a, b) => b[3] - a[3]).slice(0, 3);
+    if (/\b(hello|hi|hey)\b|xin chào/.test(s)) return 'Hello. I’ll keep it useful and reasonably brief. What decision are we trying to improve?';
+    if (/top|strongest|best|location|địa điểm|vị trí/.test(s)) return 'The strongest illustrative opportunities in this demo are:\n' + top.map((d, i) => (i + 1) + '. ' + d[0] + ' — ' + d[3] + '/100 (' + d[5] + ')').join('\n') + '\n\nThese are sample scores, not verified DCC results. Treat them as a UI demonstration, not a deployment instruction.';
+    if (/allocat|team|budget|resource|phân bổ|đội/.test(s)) return 'Current draft snapshot:\n• Teams allocated: ' + $('allocated').textContent + '\n• Teams retained: ' + $('retained').textContent + '\n• Budget used: ' + $('used').textContent + '\n\nThe prototype assigns capacity to the highest-scoring eligible sample locations. Before acting, verify the real constraints, eligibility rules and evidence. A spare team is not a failure; it may be sensible capacity planning.';
+    if (/weather|rain|wind|mưa|thời tiết/.test(s)) return (wxNow && wxNow.live ? 'Live right now in Dublin city centre (Open-Meteo model data): ' + Math.round(wxNow.temp) + '°C, ' + WX_KIND(wxNow.code)[1].toLowerCase() + ', wind ' + Math.round(wxNow.wind) + ' km/h with gusts to ' + Math.round(wxNow.gust) + ' km/h. This is a model forecast, not a Met Éireann observation.\n\n' : 'Live weather is unavailable, so the page is showing labelled sample values.\n\n') + 'Keep two questions separate:\n1. Demand: does weather have a measurable relationship with footfall after accounting for time, location and calendar effects?\n2. Feasibility: can this activation safely operate under the relevant conditions and official warnings?\n\nOfficial Met Éireann warnings are not connected yet, so check them before acting.';
+    if (/data|live|real|source|dcc|met éireann|met eireann/.test(s)) return 'Straight answer: this is still a front-end prototype. Weather comes live from Open-Meteo (a model, not an official station). The map is a real basemap, but the pin positions are approximate. Footfall scores, DCC data, verified counter coordinates, Met Éireann and business constraints are not connected, so those numbers are illustrative. I won’t dress sample data up as live intelligence.';
+    if (/map|heat|geograph|bản đồ/.test(s)) return 'The map is a real OpenStreetMap-based basemap, and the pins sit on the correct streets, but their positions are approximate. The next data step is to join verified counter IDs to coordinates and render the actual observations. Until then, don’t use the pins for field navigation.';
+    if (/help|what can|support|giúp/.test(s)) return 'I can help with four things in this prototype:\n• Explain the current allocation draft\n• Summarise the sample location ranking\n• Clarify demand vs operational weather risk\n• Explain data-source and validation limits\n\nI’m direct by design. The charts have enough drama already.';
+    return 'I can help interpret the current prototype, but I don’t have a live AI connection or access to your underlying dataset in this page. Try asking about location ranking, allocation, weather, the map or data-source status.';
+  }
+  function send(text) {
+    const q = (text || input.value).trim(); if (!q) return; add(q, 'user'); input.value = '';
+    const t = document.createElement('div'); t.className = 'cm2 bot'; t.innerHTML = '<div class="cb typing"><i></i><i></i><i></i></div>'; stream.append(t); stream.scrollTop = stream.scrollHeight;
+    setTimeout(() => { t.remove(); add(answer(q), 'bot'); }, RM ? 0 : 750);
+  }
+  $('cf').addEventListener('submit', e => { e.preventDefault(); send(); });
+  qa('[data-prompt]').forEach(b => b.addEventListener('click', () => send(b.dataset.prompt)));
+})();
+
+/* ------------------------------------------------------------------ motion system */
+// split headings into masked words
+function splitNode(node, c) {
+  [...node.childNodes].forEach(ch => {
+    if (ch.nodeType === 3) {
+      const frag = document.createDocumentFragment();
+      ch.textContent.split(/(\s+)/).forEach(tok => {
+        if (!tok) return;
+        if (/^\s+$/.test(tok)) { frag.append(' '); return; }
+        const w = document.createElement('span'); w.className = 'w'; const i = document.createElement('span'); i.className = 'wi'; i.style.setProperty('--i', c.n++); i.textContent = tok; w.append(i); frag.append(w);
+      });
+      ch.replaceWith(frag);
+    } else if (ch.nodeType === 1 && ch.tagName !== 'BR') splitNode(ch, c);
+  });
+}
+qa('[data-split]').forEach(el => { const label = el.textContent.replace(/\s+/g, ' ').trim(); splitNode(el, { n: 0 }); el.setAttribute('aria-label', label); });
+// stagger children
+qa('[data-stagger]').forEach(p => [...p.children].forEach((c, i) => { c.setAttribute('data-reveal', ''); c.style.setProperty('--d', (i * .09) + 's'); }));
+// count-up numbers
+qa('[data-count]').forEach(el => { el._to = parseFloat(el.dataset.count); el._dec = +(el.dataset.dec || 0); el._suf = el.dataset.suffix || ''; });
+function countUp(el) { el.dataset.v = 0; el.textContent = (0).toFixed(el._dec) + el._suf; tween(el, el._to, v => v.toFixed(el._dec) + el._suf); }
+
+const heroEls = qa('.hero [data-reveal],.hero [data-split]');
+const reveal = el => { el.classList.add('in'); if (el.hasAttribute('data-count')) countUp(el); };
+const targets = qa('[data-reveal],[data-split],[data-clip],#chartbox,[data-count]').filter(el => !heroEls.includes(el));
+if ('IntersectionObserver' in window && !RM) {
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { reveal(e.target); io.unobserve(e.target); } }), { threshold: .14, rootMargin: '0px 0px -6% 0px' });
+  targets.forEach(t => io.observe(t));
+} else { targets.forEach(t => { t.classList.add('in'); }); document.documentElement.classList.add('no-js-ln'); }
+setTimeout(() => heroEls.forEach(el => el.classList.add('in')), RM ? 0 : 1350);
+
+// scroll: progress, nav, parallax, scroll-spy
+const nav = $('nav'), bar = $('progress'), pars = qa('[data-par]');
+let tick = false;
+function onScroll() {
+  tick = false; const y = scrollY, h = document.documentElement.scrollHeight - innerHeight;
+  nav.classList.toggle('solid', y > 40); bar.style.transform = 'scaleX(' + (h > 0 ? y / h : 0) + ')';
+  if (!RM) pars.forEach(el => { const r = el.parentElement.getBoundingClientRect(); if (r.bottom < -200 || r.top > innerHeight + 200) return; el.style.transform = 'translate3d(0,' + (-(r.top + r.height / 2 - innerHeight / 2) * parseFloat(el.dataset.par)).toFixed(1) + 'px,0)'; });
+}
+addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(onScroll); } }, { passive: true }); onScroll();
+if ('IntersectionObserver' in window) {
+  const spy = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) qa('[data-nav]').forEach(a => a.classList.toggle('active', a.dataset.nav === e.target.id)); }), { rootMargin: '-45% 0px -50% 0px' });
+  qa('main section.sheet').forEach(s => spy.observe(s));
+}
+
+// pointer effects: card spotlight, hero glow, tilt, magnetic buttons
+document.addEventListener('pointermove', e => {
+  const s = e.target.closest && e.target.closest('.spot'); if (s) { const r = s.getBoundingClientRect(); s.style.setProperty('--mx', (e.clientX - r.left) + 'px'); s.style.setProperty('--my', (e.clientY - r.top) + 'px'); }
+  if (RM) return;
+  const hero = $('hero'); if (hero && e.clientY < hero.offsetHeight - scrollY) { hero.style.setProperty('--mx', e.clientX + 'px'); hero.style.setProperty('--my', (e.clientY + scrollY) + 'px'); }
+  const t = e.target.closest && e.target.closest('.tilt'); if (t) { const r = t.getBoundingClientRect(), px = (e.clientX - r.left) / r.width - .5, py = (e.clientY - r.top) / r.height - .5; t.style.transform = `perspective(900px) rotateX(${(-py * 6).toFixed(2)}deg) rotateY(${(px * 8).toFixed(2)}deg) translateY(-4px)`; }
+  qa('.tilt').forEach(x => { if (x !== t) x.style.transform = ''; });
+  qa('.mag').forEach(m => { const r = m.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2); m.style.transform = Math.hypot(dx, dy) < 90 ? `translate(${(dx * .22).toFixed(1)}px,${(dy * .3).toFixed(1)}px)` : ''; });
+});
+document.addEventListener('pointerleave', () => { qa('.tilt,.mag').forEach(x => x.style.transform = ''); });
+
+// hero flow canvas: pedestrian streams
+(function flow() {
+  const cv = $('flow'); if (!cv || RM) return; const ctx = cv.getContext && cv.getContext('2d'); if (!ctx) return;
+  let W = 0, Hh = 0, dpr = Math.min(devicePixelRatio || 1, 2), run = true;
+  const lanes = 6, P = [];
+  function size() { W = cv.clientWidth; Hh = cv.clientHeight; cv.width = W * dpr; cv.height = Hh * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+  const laneY = (l, x) => Hh * (.3 + .1 * l) + Math.sin(x / W * Math.PI * 2 + l * 1.3) * Hh * .06 + Math.sin(x / W * Math.PI * 5 + l) * Hh * .012;
+  for (let i = 0; i < 90; i++) P.push({ l: i % lanes, x: Math.random() * 1600, v: .5 + Math.random() * 1.3, o: (Math.random() - .5) * 26, tr: [], hot: Math.random() < .22 });
+  size(); addEventListener('resize', size);
+  new IntersectionObserver(es => { run = es[0].isIntersecting; if (run) loop(); }).observe(cv);
+  function loop() {
+    if (!run) return; ctx.clearRect(0, 0, W, Hh);
+    P.forEach(p => {
+      p.x += p.v; if (p.x > W + 20) { p.x = -20; p.tr = []; }
+      p.tr.push([p.x, laneY(p.l, p.x) + p.o]); if (p.tr.length > 16) p.tr.shift();
+      for (let k = 1; k < p.tr.length; k++) { ctx.strokeStyle = p.hot ? `rgba(240,180,58,${k / p.tr.length * .8})` : `rgba(255,255,255,${k / p.tr.length * .38})`; ctx.lineWidth = p.hot ? 1.8 : 1; ctx.beginPath(); ctx.moveTo(...p.tr[k - 1]); ctx.lineTo(...p.tr[k]); ctx.stroke(); }
+    });
+    requestAnimationFrame(loop);
+  }
+  loop();
+})();
+
+/* ------------------------------------------------------------------ init */
+initMap(); renderLocations(); renderDetail(); renderAlloc(); scenario(); renderHistory(); loadWeather();
+})();
+</script>
+</body>
+</html>
