@@ -820,7 +820,7 @@ dialog[open]{animation:pop .5s var(--ease)}
         <div class="field"><label for="excludedZones">Excluded zones (comma-separated)</label><input id="excludedZones" type="text" placeholder="e.g. Phibsborough, Portobello"></div>
         <div class="field"><label for="weatherMode">Weather operating policy</label><select id="weatherMode"><option value="none">No automated weather restriction</option><option value="manual">Require manual weather review before deployment</option></select></div>
         <div class="result"><div class="rl"><span>Teams allocated</span><b id="allocated">—</b></div><div class="rl"><span>Teams retained</span><b id="retained">—</b></div><div class="rl"><span>Budget used</span><b id="used">—</b></div><div class="rl"><span>Budget retained</span><b id="left">—</b></div></div>
-        <div class="btnrow" style="margin-top:14px"><button class="btn btn-line btn-sm" id="exportBusiness" type="button">Export my settings</button><button class="btn btn-line btn-sm" id="resetBusiness" type="button">Reset demo assumptions</button></div>
+        <div class="btnrow" style="margin-top:14px"><button class="btn btn-line btn-sm" id="exportBusiness" type="button">Export my settings</button><button class="btn btn-line btn-sm" id="resetBusiness" type="button">Reset to source settings</button></div>
         <p class="mu">BUSINESS INPUTS ARE OPERATOR-SPECIFIC. Prefilled values and opportunity scores are illustrative placeholders, not observed business facts. Your edits are saved only in this browser.</p>
       </div>
     </div>
@@ -929,7 +929,7 @@ dialog[open]{animation:pop .5s var(--ease)}
         <tr><td><b>Eco-Visio live count API</b></td><td>Latest available count and observation time</td><td><span class="st warn" id="srcEcoApi">Loading Eco-Counter data</span></td><td>Select a counting site in the traffic panel below.</td></tr>
         <tr><td><b>Open-Meteo</b></td><td>Live Dublin weather and forecast</td><td><span class="st warn" id="srcWx">Loading…</span></td><td>Cross-check against Met Éireann station observations</td></tr>
         <tr><td><b>Met Éireann</b></td><td>Official observations and warnings</td><td><span class="st warn">Not connected</span></td><td>Validate endpoint, station and timestamps</td></tr>
-        <tr><td><b>Business constraints</b></td><td>Teams, budget and eligibility</td><td><span class="st neutral">Local sample</span></td><td>Replace with approved Google Sheet</td></tr>
+        <tr><td><b>Business constraints</b></td><td>Teams, budget and eligibility</td><td><span class="st neutral" id="businessStatus">Local sample</span></td><td><a href="https://docs.google.com/spreadsheets/d/1oLcYRh3ZmiKlmOZhLPG-WxI9QUq_pjdz9M_5vexrU3A/edit" target="_blank" rel="noopener">Business constraints sheet</a><br><small id="businessChecked"></small></td></tr>
       </tbody></table></div>
     </div>
     <div class="card" data-reveal style="margin-top:22px">
@@ -942,7 +942,7 @@ dialog[open]{animation:pop .5s var(--ease)}
       <div class="card panel" data-reveal><h3>Decision policy</h3><p class="mu">Final recommendation thresholds must be derived after historical analysis, not selected to produce a preferred outcome.</p>
         <div class="insights" style="padding:22px 0 0"><div class="insight"><i>1</i><div><b>Opportunity metric</b><p>Define comparable location-level footfall measures.</p></div></div><div class="insight"><i>2</i><div><b>Recommendation thresholds</b><p>Derive cut-offs from evidence and document rationale.</p></div></div><div class="insight"><i>3</i><div><b>Operational feasibility</b><p>Apply approved rules by activation type and live conditions.</p></div></div></div>
       </div>
-      <div class="card panel" data-reveal style="--d:.15s"><h3>Responsible use</h3><p class="mu">Footfall is an external traffic indicator, not revenue. The platform supports decisions; a human remains accountable for approval.</p><div class="notice" style="margin-top:22px"><b>API &amp; integration status</b><br>● Open-Meteo weather: <b>LIVE</b> · keyless forecast API.<br>◷ DCC counter locations: <b id="dccResponsibleStatus">OFFICIAL GEOJSON LOADING</b> · public location metadata only; source snapshot last updated 11 March 2025. Live count endpoint is a separate authenticated Eco-Visio API queried hourly for the public dashboard and on demand through the local server.<br>○ Retailer systems / Google Sheets: <b>NOT CONNECTED</b> · business constraints are entered manually in this prototype.<br><a href="https://data.gov.ie/dataset/pedestrian-and-cycle-counter-api-for-dublin-region" target="_blank" rel="noopener">View the published DCC / Eco-Visio API listing ↗</a></div></div>
+      <div class="card panel" data-reveal style="--d:.15s"><h3>Responsible use</h3><p class="mu">Footfall is an external traffic indicator, not revenue. The platform supports decisions; a human remains accountable for approval.</p><div class="notice" style="margin-top:22px"><b>API &amp; integration status</b><br>● Open-Meteo weather: <b>LIVE</b> · keyless forecast API.<br>◷ DCC counter locations: <b id="dccResponsibleStatus">OFFICIAL GEOJSON LOADING</b> · public location metadata only; source snapshot last updated 11 March 2025. Live count endpoint is a separate authenticated Eco-Visio API queried hourly for the public dashboard and on demand through the local server.<br>○ Retailer systems / Google Sheets: <b id="businessIntegration">Local settings</b> · website edits are saved in this browser.<br><a href="https://data.gov.ie/dataset/pedestrian-and-cycle-counter-api-for-dublin-region" target="_blank" rel="noopener">View the published DCC / Eco-Visio API listing ↗</a></div></div>
     </div>
   </div>
 </section>
@@ -989,6 +989,11 @@ const euro = n => '€' + Number(n).toLocaleString('en-IE');
 
 /* ------------------------------------------------------------------ data (illustrative) */
 const data = [["North Retail Core","Dublin candidate zone",416.45,88,"10:00–18:00","high",365,57.56,329.6815,365],["West Retail Core","Dublin candidate zone",586.40,84,"10:00–18:00","high",365,96.89,605.2622,365],["Central Liffey & College Green","Dublin candidate zone",593.33,81,"10:00–18:00","high",365,68.52,426.9019,365],["Grafton & South Retail Core","Dublin candidate zone",1255.19,78,"10:00–18:00","high",365,75.86,1258.2650,364],["Baggot Street Corridor","Dublin candidate zone",3617.34,70,"10:00–18:00","medium",179,24.39,3617.3434,179],["Grand Canal Street","Dublin candidate zone",187.87,67,"10:00–18:00","medium",365,100,187.8739,365],["North Wall Quay & Samuel Beckett Bridge","Dublin candidate zone",1978.94,60,"10:00–18:00","medium",365,54.25,2053.7611,365],["Phibsborough","Dublin candidate zone",98.77,56,"10:00–18:00","low",365,100,98.7737,365],["Portobello","Dublin candidate zone",341.57,53,"10:00–18:00","low",365,100,341.5701,365]];
+const BUSINESS_SHEET = null;
+if (BUSINESS_SHEET) {
+  for (const row of data) row[3] = BUSINESS_SHEET.scores[row[0]];
+}
+
 const POS = [[390,145],[480,295],[260,290],[565,135],[180,390],[635,385],[590,420],[130,230],[330,470]];
 const COL = { high: '#f0b43a', medium: '#9fc9d6', low: '#8fa397' };
 const FOOT = [["08:00",125],["09:00",230],["10:00",400],["11:00",590],["12:00",775],["13:00",960],["14:00",1025],["15:00",1150],["16:00",1275],["17:00",1250],["18:00",1000],["19:00",700],["20:00",475]];
@@ -1407,10 +1412,23 @@ function renderWeather() {
 
 /* ------------------------------------------------------------------ allocation + scenarios */
 const DEMO_DEFAULTS={teams:3,budget:1500,costPerTeam:300,maxPerZone:1,threshold:60,activation:'Outdoor activation',excludedZones:'',weatherMode:'none'};
-const SETTINGS_KEY='cityside_business_scenario_v1';
+const businessDefaults = BUSINESS_SHEET?.settings || DEMO_DEFAULTS;
+const SETTINGS_KEY = BUSINESS_SHEET ? 'cityside_business_sheet_draft' : 'cityside_business_scenario_v1';
+const businessVersion = BUSINESS_SHEET && JSON.stringify([businessDefaults, BUSINESS_SHEET.scores]);
+if (BUSINESS_SHEET) {
+  $('businessStatus').textContent = 'Google Sheets connected';
+  $('businessStatus').className = 'st';
+  $('businessIntegration').textContent = 'Google Sheets connected';
+  $('businessChecked').textContent = 'Last sync ' + new Date(BUSINESS_SHEET.checkedAt).toUTCString();
+  $('teams').max = Math.max(6, businessDefaults.teams);
+  $('maxPerZone').max = Math.max(10, businessDefaults.maxPerZone);
+  if (![...$('threshold').options].some(option => +option.value === businessDefaults.threshold)) {
+    $('threshold').add(new Option(String(businessDefaults.threshold), String(businessDefaults.threshold)));
+  }
+}
 function currentSettings(){return{teams:Math.max(0,Math.floor(+$('teams').value||0)),budget:Math.max(0,+$('budget').value||0),costPerTeam:Math.max(0,+$('costPerTeam').value||0),maxPerZone:Math.max(1,Math.floor(+$('maxPerZone').value||1)),threshold:+$('threshold').value,activation:$('activation').value,excludedZones:$('excludedZones').value,weatherMode:$('weatherMode').value};}
-function saveSettingsLocal(){try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(currentSettings()));}catch(e){}}
-function loadSettingsLocal(){let v={};try{v=JSON.parse(localStorage.getItem(SETTINGS_KEY)||'{}')||{};}catch(e){}const x={...DEMO_DEFAULTS,...v};Object.entries(x).forEach(([k,v])=>{const el=$(k);if(el)el.value=v;});}
+function saveSettingsLocal(){try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(BUSINESS_SHEET ? {version:businessVersion,settings:currentSettings()} : currentSettings()));}catch(e){}}
+function loadSettingsLocal(){let v={};try{v=JSON.parse(localStorage.getItem(SETTINGS_KEY)||'{}')||{};}catch(e){}if (BUSINESS_SHEET) v=v.version===businessVersion?v.settings:{};const x={...businessDefaults,...v};Object.entries(x).forEach(([k,v])=>{const el=$(k);if(el)el.value=v;});}
 function calc(teams,budget,threshold,costPerTeam=300,maxPerZone=1,excludedZones='',weatherMode='none'){
   const capacity=Math.max(0,Math.floor(Number(teams)||0));
   const funds=Math.max(0,Number(budget)||0);
@@ -1445,7 +1463,7 @@ function scenario(){const x=currentSettings(),teams=Math.max(0,Math.floor(+$('sc
 $('scenarioTeams').addEventListener('input',scenario);$('scenarioBudget').addEventListener('input',scenario);
 $('reset').addEventListener('click',()=>{$('scenarioTeams').value=2;$('scenarioBudget').value=600;scenario();say('Scenario reset.');});
 $('exportBusiness').addEventListener('click',()=>{const blob=new Blob([JSON.stringify({label:'SIMULATED / USER-EDITABLE BUSINESS ASSUMPTIONS',settings:currentSettings(),saved_at:new Date().toISOString()},null,2)],{type:'application/json'}),a=document.createElement('a');const u=URL.createObjectURL(blob);a.href=u;a.download='cityside-business-settings.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1500);say('Your business settings were exported.');});
-$('resetBusiness').addEventListener('click',()=>{Object.entries(DEMO_DEFAULTS).forEach(([k,v])=>{const el=$(k);if(el)el.value=v;});renderAlloc();scenario();say('Demo assumptions restored.');});
+$('resetBusiness').addEventListener('click',()=>{Object.entries(businessDefaults).forEach(([k,v])=>{const el=$(k);if(el)el.value=v;});renderAlloc();scenario();say('Source settings restored.');});
 
 
 /* history log */

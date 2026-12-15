@@ -36,6 +36,11 @@ jobs:
           mkdir -p _site
           cp index.html .nojekyll _site/
           cp -R data _site/
+      - name: Read business constraints from Google Sheets
+        run: |
+          python3 -m venv "$RUNNER_TEMP/sheets"
+          "$RUNNER_TEMP/sheets/bin/pip" install openpyxl==3.1.5
+          "$RUNNER_TEMP/sheets/bin/python" scripts/business_sheet.py _site/index.html
       - name: Fetch current Eco-Counter observations
         env:
           ECO_COUNTER_API_KEY: ${{ secrets.ECO_COUNTER_API_KEY }}

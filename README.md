@@ -62,7 +62,7 @@ Sources: [Workplace Relations Commission – Public Holidays](https://www.workpl
 1. Confirm current operational status and activation eligibility for each counter/zone.
 2. Validate zone catchments with a business owner or field knowledge.
 3. Replace fictional opportunity scores and activation windows with validated, transparent measures derived from the analytical dataset and a documented business objective.
-4. Connect approved business constraints to a controlled shared source (e.g. Google Sheets) only after permissions and validation are designed.
+4. Review business assumptions and zone eligibility in the shared Google Sheet.
 5. Expand automated tests to cover source-data integrity, live-source freshness, timezone joins, weather fallback and user-input edge cases.
 6. Connect real forecast and official warning checks only with clear source labels and fail-safe behaviour.
 
@@ -73,7 +73,7 @@ Sources: [Workplace Relations Commission – Public Holidays](https://www.workpl
 - OpenStreetMap attribution is shown on the map. Its standard tile service is best-effort and subject to the OSM tile usage policy; it is suitable for prototype-level interactive viewing, not a guaranteed production SLA.
 - Open-Meteo is the only currently live data API in the page.
 - DCC's public GeoJSON counter-location metadata is connected as a separate map layer. Live counts are not yet connected. The public data.gov.ie API resource publishes an API key, while the provider's developer documentation describes OAuth2 client-credentials access; the published key's role and compatibility with the live count endpoint have not yet been verified. Do not expose it in browser code or label the feed live until a successful, correctly authenticated request is tested. Historical footfall summaries remain derived from downloaded source files.
-- Retailer systems and Google Sheets are not connected; business constraints are manually entered and saved locally in the browser.
+- The Pages workflow reads both Settings and Zones from the shared Google Sheet on each deployment and hourly refresh. The source register shows the last successful sync. Invalid inputs stop publication and leave the previous deployment available. Browser edits are local drafts. A change to the imported configuration starts a new draft.
 
 
 ## Official DCC counter-location integration
