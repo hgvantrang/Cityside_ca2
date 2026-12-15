@@ -804,7 +804,7 @@ dialog[open]{animation:pop .5s var(--ease)}
     </div>
     <div class="allocgrid">
       <div class="card" data-reveal>
-        <div class="cardhead"><div><h3>Recommended deployment</h3><p>Ten provisional decision zones · simulated opportunity scores</p></div><button class="btn btn-line btn-sm" id="recalc" type="button">↻ Recalculate</button></div>
+        <div class="cardhead"><div><h3>Recommended deployment</h3><p>Nine provisional decision zones · simulated opportunity scores</p></div><button class="btn btn-line btn-sm" id="recalc" type="button">↻ Recalculate</button></div>
         <div class="tw"><table><thead><tr><th>Location</th><th>Opportunity</th><th>Eligibility</th><th>Recommendation</th><th>Team</th></tr></thead><tbody id="allocationRows"></tbody></table></div>
         <div class="act"><button class="btn btn-pine mag" id="approve" type="button">Review &amp; approve</button><button class="btn btn-line" id="csv" type="button">Export CSV</button></div>
       </div>
@@ -883,7 +883,7 @@ dialog[open]{animation:pop .5s var(--ease)}
       <div class="grid kpis" style="margin-top:16px">
         <div class="card"><div class="num">60,259</div><p>Unique UTC hourly records</p></div>
         <div class="card"><div class="num">34</div><p>Counter series</p></div>
-        <div class="card"><div class="num">10</div><p>Candidate zones</p></div>
+        <div class="card"><div class="num">9</div><p>Candidate zones with 2025 readings</p></div>
         <div class="card"><div class="num">100%</div><p>Weather timestamp match</p></div>
       </div>
       <p id="validatedDataStatus" class="mu" style="color:rgba(255,255,255,.58);margin-top:12px">Loading source-derived summary…</p>
@@ -1300,7 +1300,7 @@ function csv(file, headers, rows) {
 $('csv').addEventListener('click', () => csv('dublin-retail-allocation-demo.csv', ['Location', 'Score', 'Recommendation', 'Assigned'], alloc.map(x => [x.name, x.score, x.status, x.assigned ? 'Yes' : 'No'])));
 const REPORTS = {
   footfall: () => ['footfall-sample.csv', ['Hour', 'Illustrative footfall'], FOOT.map(f => [f[0], f[1]])],
-  locations: () => ['locations-sample.csv', ['Location', 'Area', 'Mean daily counter reading (2025)', 'Illustrative score', 'Peak window', 'Level'], data.map(x => [x[0], x[1], x[2]===null?'Not connected':x[2], x[3], x[4], x[5]])],
+  locations: () => ['locations-sample.csv', ['Location', 'Area', 'Mean daily counter reading (2025)', 'Illustrative score', 'Peak window', 'Level'], data.map(x => [x[0], x[1], x[2], x[3], x[4], x[5]])],
   allocation: () => ['allocation-sample.csv', ['Location', 'Score', 'Recommendation', 'Assigned'], alloc.map(x => [x.name, x.score, x.status, x.assigned ? 'Yes' : 'No'])],
   history: () => ['decision-log-sample.csv', ['Date', 'Decision', 'Teams', 'Outcome', 'Status'], H.map(h => [h.t, h.d, h.teams, h.out, h.st])]
 };
