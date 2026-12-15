@@ -16,6 +16,12 @@ assert.ok(holidays.holidays.some(h => h.date === '2022-03-18'), 'The once-off 20
 assert.ok(holidays.holidays.some(h => h.date === '2023-02-06' && h.name === "St Brigid's Day"), 'The new annual February public holiday must begin in 2023.');
 assert.ok(!holidays.holidays.some(h => h.name === 'Good Friday'), 'Good Friday must not be classified as a statutory public holiday.');
 assert.ok(html.includes('data/irish_public_holidays_2020_2027.json'), 'Dashboard must load the sourced public holiday calendar.');
+assert.ok(html.includes('id="ecoApiKey"') && html.includes('type="password"'), 'Eco-Counter API key input must be password-masked.');
+assert.ok(html.includes('https://api.eco-counter.com/api/v2/sites?page=1&pageSize=100&sortBy=id&orderBy=asc'), 'Eco-Counter Sites test must use the documented v2 endpoint.');
+assert.ok(html.includes("'X-API-KEY': key"), 'Eco-Counter API key must be sent in the documented X-API-KEY header.');
+assert.ok(html.includes('The key is held in page memory only'), 'Dashboard must disclose that the API key is not persisted.');
+assert.ok(!html.includes('ebxNfq0IJ3iVH9p6VFEO'), 'A user-provided API key must never be hardcoded into public source.');
+
 assert.ok(html.includes('Public holiday calendar could not be loaded'), 'Holiday calendar failure must be disclosed rather than silently showing stale dates.');
 
 
