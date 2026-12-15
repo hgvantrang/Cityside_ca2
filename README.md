@@ -13,7 +13,7 @@ A static decision-support prototype for exploring pedestrian activity, urban con
 
 The allocation interface includes editable business assumptions: available activation teams, total budget (EUR), cost per team, maximum teams per zone, minimum opportunity-score threshold, activation type, excluded zones and an optional manual weather-review hold.
 
-Starting assumptions are fictional: 3 teams, €1,500 budget, €300 per team, maximum 1 team per zone and a score threshold of 60. All 10 zone scores are fictional placeholders and are **not calculated from historical footfall or sales**.
+Starting assumptions are fictional: 3 teams, €1,500 budget, €300 per team, maximum 1 team per zone and a score threshold of 60. All 9 displayed zone scores are fictional placeholders and are **not calculated from historical footfall or sales**. The source analytical summary retains the tenth Newcomen Bridge zone for auditability, but it has zero 2025 observations and is excluded from the website's location and allocation views. The displayed activation windows and opportunity bands are illustrative too.
 
 Users can change assumptions directly on the website. Settings are saved in that browser's local storage and can be exported as JSON. They are not synchronised to a server, Google Sheet or another device. The weather option is a manual review gate only; no automated weather safety decision is connected.
 
@@ -33,7 +33,7 @@ Full configuration: [business_scenario_defaults.json](data/business_scenario_def
 
 ## Calendar aggregation quality correction (v2)
 
-The published v2 zone summaries aggregate calendar-day measures by the Europe/Dublin `local_date`, not by a combination of UTC date and local date. The earlier v1 daily output split some local calendar days at UTC/local date boundaries, creating duplicate zone-date fragments (14,910 extra rows in the audited output). The corrected v2 daily output has one row per zone and local date (25,110 rows), with expected local-calendar day counts: 366 (2020), 365 (2021–2023), 366 (2024), 365 (2025), and 319 (2026 through 15 November). The corrected 2025 summary reports 365 calendar days per zone, but observed footfall exists on only 179 days for Baggot Street Corridor and zero days for Newcomen Bridge. These coverage limitations must remain visible.
+The published v2 zone summaries aggregate calendar-day measures by the Europe/Dublin `local_date`, not by a combination of UTC date and local date. The earlier v1 daily output split some local calendar days at UTC/local date boundaries, creating duplicate zone-date fragments (14,910 extra rows in the audited output). The corrected v2 daily output has one row per zone and local date (25,110 rows), with expected local-calendar day counts: 366 (2020), 365 (2021–2023), 366 (2024), 365 (2025), and 319 (2026 through 15 November). The corrected 2025 summary reports 365 calendar days per zone, but observed footfall exists on only 179 days for Baggot Street Corridor and zero days for Newcomen Bridge. Newcomen Bridge is retained in the analytical audit but excluded from the website's nine-zone interface; Baggot Street Corridor remains visible with its partial coverage clearly disclosed.
 
 Published corrected outputs: [zone summary JSON v2](data/cityside_zone_summary_v2.json), [2025 zone summary CSV v2](data/cityside_zone_latest_year_2025_v2.csv), and [local-date aggregation audit v2](data/cityside_local_date_aggregation_audit_v2.json). The original v1 outputs are retained as historical artifacts and should not be used for local-day analysis.
 
@@ -50,7 +50,7 @@ Published corrected outputs: [zone summary JSON v2](data/cityside_zone_summary_v
 
 1. Confirm current operational status and activation eligibility for each counter/zone.
 2. Validate zone catchments with a business owner or field knowledge.
-3. Replace fictional opportunity scores with a validated, transparent score derived from the analytical dataset.
+3. Replace fictional opportunity scores and activation windows with validated, transparent measures derived from the analytical dataset and a documented business objective.
 4. Connect approved business constraints to a controlled shared source (e.g. Google Sheets) only after permissions and validation are designed.
 5. Add automated test cases for budget, team, exclusion, per-zone and weather-review constraints.
 6. Connect real forecast and official warning checks only with clear source labels and fail-safe behaviour.
