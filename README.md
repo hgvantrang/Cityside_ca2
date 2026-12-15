@@ -38,6 +38,12 @@ The published v2 zone summaries aggregate calendar-day measures by the Europe/Du
 
 Published corrected outputs: [zone summary JSON v2](data/cityside_zone_summary_v2.json), [2025 zone summary CSV v2](data/cityside_zone_latest_year_2025_v2.csv), and [local-date aggregation audit v2](data/cityside_local_date_aggregation_audit_v2.json). The original v1 outputs are retained as historical artifacts and should not be used for local-day analysis.
 
+## Irish public holiday calendar
+
+The dashboard's **Next public holiday** card reads the versioned static dataset [irish_public_holidays_2020_2027.json](data/irish_public_holidays_2020_2027.json), covering 2020–2027 (78 statutory dates). The calendar includes the once-off 18 March 2022 public holiday and the annual St Brigid's Day holiday from 2023. It excludes Good Friday, which is not an Irish statutory public holiday. Dates are the actual statutory dates: weekend holidays are not shifted to a substitute Monday because employees' entitlement does not create an automatic next-working-day closure. Dates for 2026–2027 are checked against the Workplace Relations Commission; the 2022 special date and February rule are grounded in S.I. No. 50/2022. Earlier years are reconstructed from the statutory rules and Easter Monday dates. The browser displays a clear unavailable state if the JSON cannot be loaded.
+
+Sources: [Workplace Relations Commission – Public Holidays](https://www.workplacerelations.ie/en/what_you_should_know/public-holidays/) · [Irish Statute Book – S.I. No. 50/2022](https://www.irishstatutebook.ie/eli/2022/si/50/made/en/pdf).
+
 ## Data governance
 
 - Preserve original source files and maintain reproducible transformations.
