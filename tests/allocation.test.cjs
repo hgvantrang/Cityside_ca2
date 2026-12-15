@@ -1,0 +1,58 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+
+function captureArray(name, nextToken) {
+  const pattern = new RegExp('const ' + name + ' = (\\\\[[\\\\s\\\\S]*?\\\\]);\\\\s*' + nextToken);
+  const match = html.match(pattern);
+  assert.ok(match, 'Could not find ' + name + ' in index.html');
+  return JSON.parse(match[1]);
+}
+
+const data = captureArray('data', 'const POS');
+const pos = captureArray('POS', 'const COL');
+const ll = captureArray('LL', 'const wikiImg');
+
+assert.equal(data.length, 9, 'The interface should show nine zones with 2025 observations.');
+assert.equal(pos.length, data.length, 'POS marker count must match zone count.');
+assert.equal(ll.length, data.length, 'Map coordinate count must match zone count.');
+assert.ok(!data.some(row => row[0] === 'Newcomen Bridge'), 'Zero-observation Newcomen Bridge must not appear in the interface.');
+assert.ok(data.every(row => Number.isFinite(row[2]) && Number.isFinite(row[3])), 'Displayed footfall and illustrative scores must be numeric.');
+
+const start = html.indexOf('function calc(');
+const end = html.indexOf('\\nfunction renderAlloc()', start);
+assert.ok(start >= 0 && end > start, 'Could not isolate allocation function.');
+const sandbox = { data };
+vm.runInNewContext(html.slice(start, end) + '; this.calc = calc;', sandbox);
+const calc = sandbox.calc;
+
+const cases = [
+  { name: 'baseline', args: [3, 1500, 60, 300, 1, '', 'none'], count: 3, first: 'North Retail Core' },
+  { name: 'two teams / 600 euro', args: [2, 600, 60, 300, 1, '', 'none'], count: 2, first: 'North Retail Core' },
+  { name: 'budget below one activation', args: [3, 250, 60, 300, 1, '', 'none'], count: 0 },
+  { name: 'exclude top zone', args: [1, 1500, 60, 300, 1, 'North Retail Core', 'none'], count: 1, first: 'West Retail Core' },
+  { name: 'manual weather review', args: [3, 1500, 60, 300, 1, '', 'manual'], count: 0, status: 'HOLD · WEATHER REVIEW' },
+  { name: 'two teams per zone maximum', args: [3, 1500, 60, 300, 2, '', 'none'], count: 3, first: 'North Retail Core' },
+  { name: 'zero capacity', args: [0, 1500, 60, 300, 1, '', 'none'], count: 0 }
+];
+
+for (const test of cases) {
+  const rows = calc(...test.args);
+  const assigned = rows.filter(row => row.assigned > 0);
+  assert.equal(assigned.reduce((sum, row) => sum + row.assigned, 0), test.count, test.name + ': allocation count');
+  assert.ok(assigned.reduce((sum, row) => sum + row.assigned * test.args[3], 0) <= test.args[1], test.name + ': budget limit');
+  if (test.first) assert.equal(assigned[0].name, test.first, test.name + ': priority order');
+  if (test.status) assert.ok(rows.filter(row => row.eligible).every(row => row.status === test.status), test.name + ': hold status');
+}
+
+assert.equal((html.match(/\\$\\('save'\\)\\.addEventListener\\('click'/g) || []).length, 1, 'Save button must have one click handler.');
+assert.equal((html.match(/\\$\\('apply'\\)\\.addEventListener\\('click'/g) || []).length, 1, 'Apply button must have one click handler.');
+assert.ok(html.includes('AbortController'), 'Weather fetch must have a timeout/failure path.');
+assert.ok(html.includes('loadWeather().then'), 'Refresh control must refresh the weather feed.');
+
+console.log('Cityside regression checks passed: ' + cases.length + ' allocation scenarios, nine-zone integrity, map alignment, and interaction guards.');
