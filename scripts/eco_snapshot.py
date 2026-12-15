@@ -17,12 +17,20 @@ def get(route, **params):
     for attempt in range(3):
         try:
             with urlopen(request, timeout=25) as response:
-                return json.load(response)
+                data = json.load(response)
+                remaining = response.headers.get("X-RateLimit-Remaining", "")
+                reset = response.headers.get("X-RateLimit-Reset", "60")
+            if remaining.isdigit() and int(remaining) < 3:
+                time.sleep(min(120, int(reset)) + 2 if reset.isdigit() else 62)
+            return data
         except HTTPError as error:
             if error.code not in {429, 500, 502, 503, 504} or attempt == 2:
                 raise
-            delay = error.headers.get("Retry-After", "")
-            time.sleep(min(int(delay), 60) if delay.isdigit() else 2 ** attempt)
+            delay = error.headers.get("Retry-After") or error.headers.get("X-RateLimit-Reset", "")
+            if error.code == 429:
+                time.sleep(min(120, int(delay)) + 2 if delay.isdigit() else 62)
+            else:
+                time.sleep(2 ** attempt)
         except (TimeoutError, URLError):
             if attempt == 2:
                 raise
