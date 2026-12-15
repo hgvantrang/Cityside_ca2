@@ -6,66 +6,45 @@ A static decision-support prototype for exploring pedestrian activity, urban con
 
 - Published with GitHub Pages from the repository root.
 - `index.html` is the production entry point.
-- Historical quality-audit downloads are published under `data/`.
-- The dashboard remains a prototype: its footfall indicators, location scores, allocation outputs and report-card exports are illustrative and are **not** driven by the historical CSVs yet.
+- Lightweight source-derived zone summaries and historical audit downloads are published under `data/`.
+- The browser loads compact summary files rather than the raw hourly analytical dataset.
 
-## Historical source audit (uploaded source files)
+## Simulated business scenario
 
-The project has completed an initial structural audit of the supplied DCC pedestrian-count files for 2020–2026 and the DCC counter metadata dated 18 July 2023.
+The allocation interface includes editable business assumptions: available activation teams, total budget (EUR), cost per team, maximum teams per zone, minimum opportunity-score threshold, activation type, excluded zones and an optional manual weather-review hold.
 
-Published audit files:
-- [Counter-year coverage audit](data/counter_year_coverage_audit.csv)
-- [Yearly counter match summary](data/counter_year_match_summary.csv)
+Starting assumptions are fictional: 3 teams, €1,500 budget, €300 per team, maximum 1 team per zone and a score threshold of 60. All 10 zone scores are fictional placeholders and are **not calculated from historical footfall or sales**.
 
-Matching uses normalized counter names (case, punctuation and parenthetical status notes normalized). A match is not proof of operational status. Missing values are not zero. IN/OUT direction series are not summed. The 2025 duplicate upload and overlapping 2026 files must not be appended. Footfall timestamps have not been assigned a timezone pending confirmation from source documentation.
+Users can change assumptions directly on the website. Settings are saved in that browser's local storage and can be exported as JSON. They are not synchronised to a server, Google Sheet or another device. The weather option is a manual review gate only; no automated weather safety decision is connected.
 
-## Current integration status
+Full configuration: [business_scenario_defaults.json](data/business_scenario_defaults.json).
 
-| Source | Status |
-|---|---|
-| DCC footfall history | Source files audited; not integrated into dashboard |
-| DCC counter metadata | Imported for audit; operational status not fully verified |
-| Counter-to-zone mapping | Provisional candidate groupings; not approved |
-| Met Éireann Phoenix Park hourly observations | File profiled; timezone-aware join not completed |
-| Open-Meteo | Prototype weather feed only; distinguish forecast/model from station observation |
-| Irish public holidays | Derived calendar prepared; validate dates and substitute-day treatment before analytical use |
-| Business constraints | Template exists; real approved values / live Google Sheet not connected |
+## Historical data and methodology
 
-## Data integrity and decision governance
-
-- Never treat missing footfall as zero.
-- Preserve raw source files unchanged; derived data must be reproducible.
-- Use verified counter identifiers and documented alias rules.
-- Do not aggregate directional IN/OUT counts unless the metric definition explicitly requires it.
-- Do not join local-time footfall to UTC weather until timezone semantics are confirmed.
-- Candidate zones must be validated before zone-level aggregation.
-- Footfall is a traffic proxy, not sales or revenue.
-- Keep sample values visibly labelled; no sample values may drive real deployment decisions.
-- The decision engine must compute recommendations deterministically; AI may explain results but must not invent or calculate source metrics.
-- Keep secrets and private credentials out of the repository.
-
-## Next integration gates
-
-1. Confirm DCC timestamp timezone and DST representation.
-2. Resolve counter operational status / removed-device notes.
-3. Approve counter-to-zone mapping.
-4. Build and independently validate normalized hourly and zone-level datasets.
-5. Connect approved business constraints and live weather sources.
-6. Replace illustrative dashboard outputs only after the above tests pass.
-
-
-## Validated zone summaries (prototype v0.5)
-
-Published lightweight, source-derived assets:
-- `data/cityside_zone_summary_v1.json` — compact metadata and latest complete-year (2025) candidate-zone summaries.
-- `data/cityside_zone_latest_year_2025.csv` — 2025 zone summary for download.
-
-Method:
 - DCC timestamps are UTC per the source documentation confirmed for this project; Met Éireann Phoenix Park timestamps are UTC. Join on UTC directly.
-- Convert to Europe/Dublin only for local calendar fields.
-- Retain partial-coverage counters for periods where readings exist. Missing is not zero.
-- Primary candidate-zone activity index uses the mean of available counter readings from counters with at least 20% full-period coverage; DCC metadata-removed counter ID 32 is excluded.
-- A separate stricter sensitivity index uses counters with at least 70% full-period coverage.
-- Do not interpret the zone index as total zone footfall, unique pedestrians, sales, conversion or revenue.
-- Candidate zones remain provisional. Newcomen Bridge (ZONE_07A) has no usable 2025 readings in the selected data period; this is not a recommendation to deploy there.
-- Dashboard allocation and opportunity ranking remain illustrative until zone boundaries and business constraints are approved.
+- Convert to Europe/Dublin only to derive local calendar features.
+- Missing footfall is not zero. Partial-coverage counters are retained for observed periods.
+- The primary candidate-zone activity index is the mean of available counter readings from counters with at least 20% full-period coverage; DCC metadata-removed counter ID 32 is excluded.
+- A separate stricter sensitivity index uses counters with at least 70% coverage.
+- The zone index is not total zone footfall, unique pedestrians, sales, conversion or revenue.
+- Candidate zones are approved for continued model development only; they are not official commercial catchments.
+- Counter operational status remains unverified except where explicit removal evidence exists.
+- Weather observations are station observations; Open-Meteo is a separate model/forecast source and must be labelled accordingly.
+
+## Data governance
+
+- Preserve original source files and maintain reproducible transformations.
+- Use verified counter IDs and documented alias rules.
+- Do not sum inbound/outbound counters blindly.
+- Do not infer business performance from pedestrian counts.
+- Deterministic code computes allocation; AI may explain results but must not invent or calculate source metrics.
+- Keep secrets and private credentials out of the public repository.
+
+## Current limitations / next gates
+
+1. Confirm current operational status and activation eligibility for each counter/zone.
+2. Validate zone catchments with a business owner or field knowledge.
+3. Replace fictional opportunity scores with a validated, transparent score derived from the analytical dataset.
+4. Connect approved business constraints to a controlled shared source (e.g. Google Sheets) only after permissions and validation are designed.
+5. Add automated test cases for budget, team, exclusion, per-zone and weather-review constraints.
+6. Connect real forecast and official warning checks only with clear source labels and fail-safe behaviour.
