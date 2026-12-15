@@ -731,7 +731,7 @@ dialog[open]{animation:pop .5s var(--ease)}
     </div>
     <div class="card glass" style="margin-top:18px" data-reveal>
       <div class="cardhead"><div><h3>Location performance</h3><p>Illustrative hourly pedestrian count and relative opportunity score</p></div><span class="st neutral">Sample dataset</span></div>
-      <div class="tw"><table><thead><tr><th>Location</th><th>Avg hourly footfall</th><th>Opportunity score</th><th>Peak window</th><th>Opportunity</th><th>Suggested status</th></tr></thead><tbody id="locationRows"></tbody></table></div>
+      <div class="tw"><table><thead><tr><th>Location</th><th>Mean daily counter reading · 2025</th><th>Illustrative score</th><th>Peak window</th><th>Opportunity</th><th>Suggested status</th></tr></thead><tbody id="locationRows"></tbody></table></div>
     </div>
   </div>
 </section>
@@ -820,7 +820,7 @@ dialog[open]{animation:pop .5s var(--ease)}
         <div class="field"><label for="weatherMode">Weather operating policy</label><select id="weatherMode"><option value="none">No automated weather restriction</option><option value="manual">Require manual weather review before deployment</option></select></div>
         <div class="result"><div class="rl"><span>Teams allocated</span><b id="allocated">—</b></div><div class="rl"><span>Teams retained</span><b id="retained">—</b></div><div class="rl"><span>Budget used</span><b id="used">—</b></div><div class="rl"><span>Budget retained</span><b id="left">—</b></div></div>
         <div class="btnrow" style="margin-top:14px"><button class="btn btn-line btn-sm" id="exportBusiness" type="button">Export my settings</button><button class="btn btn-line btn-sm" id="resetBusiness" type="button">Reset demo assumptions</button></div>
-        <p class="mu">SIMULATED BUSINESS SCENARIO. Starting values, opportunity scores and costs are fictional assumptions. Your edits are saved only in this browser.</p>
+        <p class="mu">BUSINESS INPUTS ARE OPERATOR-SPECIFIC. Prefilled values and opportunity scores are illustrative placeholders, not observed business facts. Your edits are saved only in this browser.</p>
       </div>
     </div>
   </div>
@@ -834,19 +834,19 @@ dialog[open]{animation:pop .5s var(--ease)}
       <div data-reveal style="--d:.2s"><p>Explore how a different constraint changes the deployment decision.</p><div style="margin-top:18px"><button class="btn btn-line btn-sm" id="reset" type="button">↺ Reset scenario</button></div></div>
     </div>
     <div class="card panel" data-reveal>
-      <h3>Explore a business scenario</h3><p class="mu">Change the available capacity and budget. This simulator uses fictional baseline assumptions, not verified market demand.</p>
+      <h3>Explore a business scenario</h3><p class="mu">Business constraints vary by operator. Enter the teams, budget, unit cost and operating rules that apply to the business running the tool. The prefilled values are illustrative placeholders only.</p>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:30px;max-width:760px" class="sc2">
         <div class="field"><div class="rh"><label for="scenarioTeams">Available teams</label><b id="scenarioTeamLabel">2</b></div><input type="range" min="0" max="6" value="2" id="scenarioTeams"></div>
         <div class="field"><label for="scenarioBudget">Scenario budget (€)</label><input type="number" id="scenarioBudget" value="300" min="0" step="50"></div>
       </div>
       <div class="grid sstats"><div class="card"><span class="mu">Teams deployed</span><strong id="sDeploy">2</strong></div><div class="card"><span class="mu">Teams retained</span><strong id="sRetain">0</strong></div><div class="card"><span class="mu">Budget retained</span><strong id="sBudget">€0</strong></div></div>
       <div class="grid cmp">
-        <div class="card"><h3>Demo baseline</h3><div class="rl"><span>Teams</span><b>3</b></div><div class="rl"><span>Budget</span><b>€1,500</b></div><div class="rl"><span>Cost / team</span><b>€300</b></div></div>
+        <div class="card"><h3>Illustrative starting point</h3><div class="rl"><span>Teams</span><b>3</b></div><div class="rl"><span>Budget</span><b>€1,500</b></div><div class="rl"><span>Cost / team</span><b>€300</b></div></div>
         <div class="card alt"><h3>Scenario · <em id="sLabel">2 teams</em></h3><div class="rl"><span>Deployment</span><b id="sLocations">2 locations</b></div><div class="rl"><span>Teams retained</span><b id="sRetain2">0</b></div><div class="rl"><span>Budget used</span><b id="sUsed">€300</b></div></div>
       </div>
       <div class="btnrow" style="margin-top:26px"><button class="btn btn-pine mag" id="save" type="button">Save scenario</button><button class="btn btn-line" id="apply" type="button">Apply to allocation draft</button></div>
     </div>
-    <div class="card panel" style="margin-top:18px" data-reveal><h3>Decision logic</h3><p class="mu" style="max-width:80ch">The prototype ranks provisional zones by fictional opportunity scores, then allocates within user-edited team, budget, cost, per-zone and exclusion constraints. Scores are not computed from historical footfall and are not measured opportunity.</p></div>
+    <div class="card panel" style="margin-top:18px" data-reveal><h3>Decision logic</h3><p class="mu" style="max-width:80ch">The operator supplies business-specific capacity, budget, costs and operating rules at runtime. The current opportunity scores remain illustrative placeholders; they are not computed from the historical footfall measures shown above.</p></div>
   </div>
 </section>
 
@@ -978,8 +978,8 @@ const $ = id => document.getElementById(id), qs = (s, e = document) => e.querySe
 const euro = n => '€' + Number(n).toLocaleString('en-IE');
 
 /* ------------------------------------------------------------------ data (illustrative) */
-const data = [["North Retail Core","Dublin candidate zone",null,88,"10:00–18:00","high"],["West Retail Core","Dublin candidate zone",null,84,"10:00–18:00","high"],["Central Liffey & College Green","Dublin candidate zone",null,81,"10:00–18:00","high"],["Grafton & South Retail Core","Dublin candidate zone",null,78,"10:00–18:00","high"],["Baggot Street Corridor","Dublin candidate zone",null,70,"10:00–18:00","medium"],["Grand Canal Street","Dublin candidate zone",null,67,"10:00–18:00","medium"],["Newcomen Bridge","Dublin candidate zone",null,63,"10:00–18:00","medium"],["North Wall Quay & Samuel Beckett Bridge","Dublin candidate zone",null,60,"10:00–18:00","medium"],["Phibsborough","Dublin candidate zone",null,56,"10:00–18:00","low"],["Portobello","Dublin candidate zone",null,53,"10:00–18:00","low"]];
-const POS = [[390,145],[480,295],[260,290],[565,135],[180,390],[635,385],[440,410],[590,420],[130,230],[330,470]];
+const data = [["North Retail Core","Dublin candidate zone",416.45,88,"10:00–18:00","high",100],["West Retail Core","Dublin candidate zone",586.40,84,"10:00–18:00","high",100],["Central Liffey & College Green","Dublin candidate zone",593.33,81,"10:00–18:00","high",100],["Grafton & South Retail Core","Dublin candidate zone",1255.19,78,"10:00–18:00","high",100],["Baggot Street Corridor","Dublin candidate zone",3617.34,70,"10:00–18:00","medium",49.04],["Grand Canal Street","Dublin candidate zone",187.87,67,"10:00–18:00","medium",100],["North Wall Quay & Samuel Beckett Bridge","Dublin candidate zone",1978.94,60,"10:00–18:00","medium",100],["Phibsborough","Dublin candidate zone",98.77,56,"10:00–18:00","low",100],["Portobello","Dublin candidate zone",341.57,53,"10:00–18:00","low",100]];
+const POS = [[390,145],[480,295],[260,290],[565,135],[180,390],[635,385],[590,420],[130,230],[330,470]];
 const COL = { high: '#f0b43a', medium: '#9fc9d6', low: '#8fa397' };
 const FOOT = [["08:00",125],["09:00",230],["10:00",400],["11:00",590],["12:00",775],["13:00",960],["14:00",1025],["15:00",1150],["16:00",1275],["17:00",1250],["18:00",1000],["19:00",700],["20:00",475]];
 const H = [
@@ -1061,7 +1061,7 @@ function renderDetail() {
     <div class="nm">${d[0]}</div><div class="ar2">${d[1]} · sample values</div>
     <div class="sc"><span id="dScore">0</span><small> / 100</small></div>
     <div class="bar"><i id="dBar" style="width:0"></i></div>
-    <div class="dgrid"><div><small>Footfall integration</small><b>${d[2]===null?'Not connected':d[2].toLocaleString('en-IE')}</b></div><div><small>Peak window</small><b>${d[4]}</b></div><div><small>Suggested status</small><b>${status(d)}</b></div><div><small>Rank</small><b>#${[...data].sort((a, b) => b[3] - a[3]).findIndex(x => x === d) + 1} of ${data.length}</b></div></div>
+    <div class="dgrid"><div><small>Mean daily counter reading · 2025</small><b>${Math.round(d[2]).toLocaleString('en-IE')}</b></div><div><small>Peak window</small><b>${d[4]}</b></div><div><small>Suggested status</small><b>${status(d)}</b></div><div><small>2025 coverage</small><b>${d[6].toFixed(0)}% of calendar days</b></div></div>
     <div class="ll">≈ ${LL[selected][0].toFixed(4)}° N, ${Math.abs(LL[selected][1]).toFixed(4)}° W · approximate street position, not a verified counter</div>`;
   $('dScore').dataset.v = 0; tween($('dScore'), d[3]);
   requestAnimationFrame(() => { const b = $('dBar'); if (b) b.style.width = d[3] + '%'; });
@@ -1078,10 +1078,10 @@ function renderLocations() {
   const q = $('search').value.toLowerCase(), f = $('filter').value;
   const a = data.map((d, i) => ({ d, i })).filter(({ d }) => (d[0] + ' ' + d[1]).toLowerCase().includes(q) && (f === 'all' || d[5] === f));
   $('ranks').innerHTML = a.map(({ d, i }, n) => `<div class="rk ${i === selected ? 'on' : ''}" data-pick="${i}"><span class="n">0${n + 1}</span><div><b>${d[0]}</b><small>${d[1]} · score ${d[3]}</small><div class="bar"><i style="width:${d[3]}%"></i></div></div></div>`).join('') || '<p class="mu" style="color:rgba(255,255,255,.6)">No matching locations.</p>';
-  $('locationRows').innerHTML = a.map(({ d, i }, n) => `<tr class="rowin" style="--i:${n}" data-pick="${i}"><td><b>${d[0]}</b><span class="sub">${d[1]}</span></td><td>${d[2]===null?'Not connected':d[2].toLocaleString('en-IE')}</td><td><b>${d[3]}/100</b></td><td>${d[4]}</td><td><span class="st ${lvl(d)}">${d[5]}</span></td><td>${status(d)}</td></tr>`).join('') || '<tr><td colspan="6">No matching locations.</td></tr>';
+  $('locationRows').innerHTML = a.map(({ d, i }, n) => `<tr class="rowin" style="--i:${n}" data-pick="${i}"><td><b>${d[0]}</b><span class="sub">${d[1]}</span></td><td>${Math.round(d[2]).toLocaleString('en-IE')}</td><td><b>${d[3]}/100</b></td><td>${d[4]}</td><td><span class="st ${lvl(d)}">${d[5]}</span></td><td>${status(d)}</td></tr>`).join('') || '<tr><td colspan="6">No matching locations.</td></tr>';
   qa('[data-pick]').forEach(x => x.addEventListener('click', () => select(+x.dataset.pick, true)));
   const keep = new Set(a.map(x => x.i));
-  markers.forEach((m, i) => m.setOpacity(keep.has(i) ? 1 : .2));
+  markers.forEach((m, i) => m.setOpacity(data[i][2]===null ? 0 : keep.has(i) ? 1 : .2));
 }
 $('search').addEventListener('input', renderLocations); $('filter').addEventListener('change', renderLocations);
 qa('[data-mapstyle]').forEach(b => b.addEventListener('click', () => { qa('[data-mapstyle]').forEach(x => x.classList.toggle('active', x === b)); setStyle(b.dataset.mapstyle); }));
@@ -1269,7 +1269,7 @@ function csv(file, headers, rows) {
 $('csv').addEventListener('click', () => csv('dublin-retail-allocation-demo.csv', ['Location', 'Score', 'Recommendation', 'Assigned'], alloc.map(x => [x.name, x.score, x.status, x.assigned ? 'Yes' : 'No'])));
 const REPORTS = {
   footfall: () => ['footfall-sample.csv', ['Hour', 'Illustrative footfall'], FOOT.map(f => [f[0], f[1]])],
-  locations: () => ['locations-sample.csv', ['Location', 'Area', 'Footfall integration', 'Illustrative score', 'Peak window', 'Level'], data.map(x => [x[0], x[1], x[2]===null?'Not connected':x[2], x[3], x[4], x[5]])],
+  locations: () => ['locations-sample.csv', ['Location', 'Area', 'Mean daily counter reading (2025)', 'Illustrative score', 'Peak window', 'Level'], data.map(x => [x[0], x[1], x[2]===null?'Not connected':x[2], x[3], x[4], x[5]])],
   allocation: () => ['allocation-sample.csv', ['Location', 'Score', 'Recommendation', 'Assigned'], alloc.map(x => [x.name, x.score, x.status, x.assigned ? 'Yes' : 'No'])],
   history: () => ['decision-log-sample.csv', ['Date', 'Decision', 'Teams', 'Outcome', 'Status'], H.map(h => [h.t, h.d, h.teams, h.out, h.st])]
 };
