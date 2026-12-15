@@ -1227,7 +1227,7 @@ function renderAlloc(){const x=currentSettings(),rows=calc(x.teams,x.budget,x.th
  $('teamLabel').textContent=x.teams;$('allocated').textContent=assigned+' / '+x.teams;$('retained').textContent=x.teams-assigned;tween($('used'),used,euro);tween($('left'),x.budget-used,euro);
  $('allocationRows').innerHTML=rows.map((r,n)=>`<tr class="rowin" style="--i:${n}"><td><b>${r.name}</b></td><td>${r.score}/100<span class="mini"><i style="width:${r.score}%"></i></span><small class="mu">Simulated score</small></td><td><span class="st ${r.eligible?'':'neutral'}">${r.eligible?'Eligible':'Not eligible'}</span></td><td><span class="st ${r.status==='PRIORITISE'?'':r.status==='MAINTAIN'?'warn':'neutral'}">${r.status}</span></td><td>${r.assigned?r.assigned+' team(s)':'—'}</td></tr>`).join('');
  tween($('kTeams'),x.teams);tween($('kReserve'),x.teams-assigned);$('assignedBrief').textContent=assigned+' of '+x.teams;$('reserveBrief').textContent=x.teams-assigned;$('prioBrief').textContent=assigned;tween($('kPrio'),assigned);HERO.alloc=`SIMULATED · <b>${assigned}</b> of ${x.teams} teams allocated`;updateHero();saveSettingsLocal();}
-['teams','budget','costPerTeam','maxPerZone','threshold','activation','excludedZones','weatherMode'].forEach(id=>$(id).addEventListener('input',()=>{renderAlloc();scenario();}));
+['teams','budget','costPerTeam','maxPerZone','threshold','activation','excludedZones','weatherMode'].forEach(id=>{const el=$(id);['input','change'].forEach(evt=>el.addEventListener(evt,()=>{renderAlloc();scenario();}));});
 $('recalc').addEventListener('click',()=>{renderAlloc();say('Allocation recalculated from your editable business assumptions.');});
 function scenario(){const x=currentSettings(),teams=Math.max(0,Math.floor(+$('scenarioTeams').value||0)),budget=Math.max(0,+$('scenarioBudget').value||0),r=calc(teams,budget,x.threshold,x.costPerTeam,x.maxPerZone,x.excludedZones,x.weatherMode),n=r.reduce((a,v)=>a+v.assigned,0),used=n*x.costPerTeam;
  $('scenarioTeamLabel').textContent=teams;tween($('sDeploy'),n);tween($('sRetain'),teams-n);tween($('sBudget'),budget-used,euro);$('sLabel').textContent=teams+' teams';$('sLocations').textContent=n+' zones';$('sRetain2').textContent=teams-n;$('sUsed').textContent=euro(used);}
@@ -1235,19 +1235,22 @@ $('scenarioTeams').addEventListener('input',scenario);$('scenarioBudget').addEve
 $('reset').addEventListener('click',()=>{$('scenarioTeams').value=2;$('scenarioBudget').value=600;scenario();say('Scenario reset.');});
 $('exportBusiness').addEventListener('click',()=>{const blob=new Blob([JSON.stringify({label:'SIMULATED / USER-EDITABLE BUSINESS ASSUMPTIONS',settings:currentSettings(),saved_at:new Date().toISOString()},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='cityside-business-settings.json';a.click();URL.revokeObjectURL(a.href);say('Your business settings were exported.');});
 $('resetBusiness').addEventListener('click',()=>{Object.entries(DEMO_DEFAULTS).forEach(([k,v])=>{const el=$(k);if(el)el.value=v;});renderAlloc();scenario();say('Demo assumptions restored.');});
-$('save').addEventListener('click',()=>{const x=currentSettings(),n=alloc.reduce((a,r)=>a+r.assigned,0);H.unshift({t:nowStr(),d:'User-edited simulated scenario',teams:x.teams,out:n+' allocated · '+(x.teams-n)+' retained',st:'Saved · local',cls:'neutral'});renderHistory();say('Scenario saved in this browser session.');});
-$('apply').addEventListener('click',()=>{$('teams').value=$('scenarioTeams').value;$('budget').value=$('scenarioBudget').value;renderAlloc();page('allocation');say('Scenario applied to allocation draft.');});
+
+
 /* history log */
 function nowStr() { return new Date().toLocaleDateString('en-IE', { day: 'numeric', month: 'short', year: 'numeric' }) + ' · ' + new Date().toLocaleTimeString('en-IE', { hour: '2-digit', minute: '2-digit' }); }
 function renderHistory() {
   $('historyRows').innerHTML = H.map((h, n) => `<tr class="rowin" style="--i:${n}"><td>${h.t}</td><td>${h.d}</td><td>${h.teams}</td><td>${h.out}</td><td><span class="st ${h.cls}">${h.st}</span></td></tr>`).join('');
 }
 $('save').addEventListener('click', () => {
-  const teams = +$('scenarioTeams').value, n = calc(teams, +$('scenarioBudget').value || 0, +$('threshold').value).filter(x => x.assigned).length;
-  H.unshift({ t: nowStr(), d: 'Scenario saved (' + teams + ' teams)', teams, out: n + ' allocated · ' + (teams - n) + ' retained', st: 'Saved · session', cls: 'neutral' }); renderHistory();
-  say('Scenario saved for this browser session only.');
+  const x=currentSettings(), n=alloc.reduce((a,r)=>a+r.assigned,0);
+  H.unshift({t:nowStr(),d:'User-edited simulated scenario',teams:x.teams,out:n+' allocated · '+(x.teams-n)+' retained',st:'Saved · local',cls:'neutral'});
+  renderHistory(); say('Scenario saved in this browser session only.');
 });
-$('apply').addEventListener('click', () => { $('teams').value = $('scenarioTeams').value; $('budget').value = $('scenarioBudget').value; renderAlloc(); page('allocation'); say('Scenario copied into allocation draft.'); });
+$('apply').addEventListener('click', () => {
+  $('teams').value=$('scenarioTeams').value; $('budget').value=$('scenarioBudget').value;
+  renderAlloc(); page('allocation'); say('Scenario copied into allocation draft.');
+});
 
 /* approve dialog */
 const dlg = $('confirm');
