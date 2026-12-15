@@ -556,6 +556,7 @@ dialog[open]{animation:pop .5s var(--ease)}
   .js [data-split] .wi{transform:none}.js [data-reveal],.js [data-clip]{opacity:1;transform:none;clip-path:none}
   .ln{stroke-dashoffset:0}.area{opacity:1}
 }
+.cityside-night-tiles{filter:brightness(.58) saturate(.72) hue-rotate(155deg) contrast(1.05)}
 </style>
 </head>
 <body>
@@ -1028,16 +1029,16 @@ const PH = {
   3: { f: '37_and_38_Merrion_Square_East%2C_Dublin._%2816513312315%29.jpg', cap: 'Georgian doors, Merrion Square, c.1960–70', by: 'National Library of Ireland', lic: 'No known restrictions' }
 };
 const TILES = {
-  night:   { url: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', att: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors © <a href="https://carto.com/attributions">CARTO</a>', max: 19, sub: 'abcd' },
-  streets: { url: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', att: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors © <a href="https://carto.com/attributions">CARTO</a>', max: 19, sub: 'abcd' },
-  sat:     { url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', att: 'Tiles © Esri — Source: Esri, Maxar, Earthstar Geographics', max: 19, sub: 'abc' }
+  night:   { url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', att: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors', max: 19, className: 'cityside-night-tiles' },
+  streets: { url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', att: 'Tiles © Esri — Sources: Esri, HERE, Garmin, USGS, Intermap, INCREMENT P, NRCan, Esri Japan, METI, Esri China (Hong Kong), OpenStreetMap contributors, and the GIS User Community', max: 19 },
+  sat:     { url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', att: 'Tiles © Esri — Source: Esri, Maxar, Earthstar Geographics', max: 19 }
 };
 let selected = 0, map = null, tileLayer = null, glowG = null, ringL = null, markers = [];
 function setStyle(k) {
   if (!map || !TILES[k]) return;
   if (tileLayer) map.removeLayer(tileLayer);
   const t = TILES[k];
-  tileLayer = L.tileLayer(t.url, { attribution: t.att, maxZoom: t.max, subdomains: t.sub }).addTo(map);
+  tileLayer = L.tileLayer(t.url, { attribution: t.att, maxZoom: t.max, className: t.className || '' }).addTo(map);
   tileLayer.bringToBack();
   $('mapcard').dataset.style = k;
 }
