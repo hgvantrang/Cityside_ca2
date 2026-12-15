@@ -78,6 +78,11 @@ assert.ok(html.includes("World_Street_Map/MapServer/tile/{z}/{y}/{x}"), 'Street 
 assert.ok(html.includes("World_Imagery/MapServer/tile/{z}/{y}/{x}"), 'Satellite basemap must use the Esri imagery tile endpoint.');
 assert.ok(!html.includes('basemaps.cartocdn.com'), 'Removed Carto endpoints must not regress into the map.');
 assert.ok(html.includes('cityside-night-tiles'), 'Night tile styling must be present.');
+assert.ok(html.includes('DCC / Eco-Visio pedestrian &amp; cycle counters:'), 'API register must disclose the DCC Eco-Visio integration state.');
+assert.ok(html.includes('AVAILABLE, NOT CONNECTED'), 'DCC API must not be presented as live before credentials are configured.');
+assert.ok(html.includes('keyless forecast API'), 'Open-Meteo live API state must be explicit.');
+assert.ok(html.includes('Retailer systems / Google Sheets:'), 'Business-system integration state must be explicit.');
+assert.ok(!html.includes('carto.com/attributions'), 'Removed Carto basemap attribution must not remain in the footer.');
 assert.ok(html.includes('Weather response failed structure, timestamp or value validation.'), 'Weather payload must be validated before rendering.');
 assert.ok(html.includes('requestId === wxRequestId'), 'Stale weather requests must not overwrite newer results.');
 assert.ok(html.includes('Weather rendering failed; reverting to the labelled sample state.'), 'Unexpected weather rendering errors must fall back without breaking the dashboard.');
