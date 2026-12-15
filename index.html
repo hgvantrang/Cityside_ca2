@@ -926,11 +926,22 @@ dialog[open]{animation:pop .5s var(--ease)}
         <tr><td><b>DCC / Eco-Counter location GeoJSON</b></td><td>Official counter coordinates and metadata</td><td><span class="st warn" id="srcDccGeo">Loading official source…</span></td><td>Public source snapshot; metadata last updated 11 March 2025. Does not contain live counts. <a href="https://data.smartdublin.ie/dataset/666ac025-f0ba-47b3-ad12-63faf1b1d4d2/resource/899fc2ca-52a2-4a6b-8817-d2726e17c9c3/download/eco-counter-locations.geojson" target="_blank" rel="noopener">GeoJSON ↗</a></td></tr>
         <tr><td><b>DCC / Eco-Counter locations CSV</b></td><td>Official downloadable counter-location register</td><td><span class="st neutral">Public download</span></td><td>Use as a separate metadata cross-check; it is not a time-series count file. <a href="https://data.smartdublin.ie/dataset/666ac025-f0ba-47b3-ad12-63faf1b1d4d2/resource/f80d1ec3-e915-4ef0-988f-e3304b97dd37/download/ecocounter-locations.csv" target="_blank" rel="noopener">CSV ↗</a></td></tr>
         <tr><td><b>DCC historical footfall CSV</b></td><td>Historical pedestrian counter readings</td><td><span class="st warn">Processed source data · 2020–2026</span></td><td>Retain raw files, validate counters, coverage and timestamp semantics.</td></tr>
-        <tr><td><b>Eco-Visio live count API</b></td><td>15-minute counter readings and history</td><td><span class="st warn">Endpoint documented · access not yet verified</span></td><td>Official developer documentation specifies OAuth2 client credentials supplied for API access; test access before marking live.</td></tr>
+        <tr><td><b>Eco-Visio live count API</b></td><td>15-minute counter readings and history</td><td><span class="st warn" id="srcEcoApi">Endpoint documented · not tested</span></td><td>API v2 uses an X-API-KEY request header. Use the test panel below; a successful Sites response is required before live counts are marked connected.</td></tr>
         <tr><td><b>Open-Meteo</b></td><td>Live Dublin weather and forecast</td><td><span class="st warn" id="srcWx">Loading…</span></td><td>Cross-check against Met Éireann station observations</td></tr>
         <tr><td><b>Met Éireann</b></td><td>Official observations and warnings</td><td><span class="st warn">Not connected</span></td><td>Validate endpoint, station and timestamps</td></tr>
         <tr><td><b>Business constraints</b></td><td>Teams, budget and eligibility</td><td><span class="st neutral">Local sample</span></td><td>Replace with approved Google Sheet</td></tr>
       </tbody></table></div>
+    </div>
+    <div class="card" data-reveal style="margin-top:22px">
+      <div class="cardhead"><div><h3>Connect Eco-Counter API</h3><p>Test the official DCC / Eco-Visio Sites endpoint</p></div><span class="st warn" id="ecoApiStatus">NOT TESTED</span></div>
+      <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:end">
+        <label style="display:block">API key
+          <input id="ecoApiKey" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your Eco-Counter API key" style="display:block;width:100%;margin-top:8px;padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);font:inherit">
+        </label>
+        <button class="btn btn-pine" id="ecoApiTest" type="button">Test connection</button>
+      </div>
+      <p class="mu" style="margin:12px 0 0">The key is held in page memory only and is not saved to localStorage or sent to Cityside's GitHub repository. The browser sends it directly to api.eco-counter.com in the X-API-KEY header. Browser CORS restrictions may prevent this test; that does not necessarily mean the key is invalid. Do not share screenshots containing your key.</p>
+      <div id="ecoApiResult" role="status" aria-live="polite" style="margin-top:14px;white-space:pre-wrap;overflow-wrap:anywhere"></div>
     </div>
     <div class="grid pol">
       <div class="card panel" data-reveal><h3>Decision policy</h3><p class="mu">Final recommendation thresholds must be derived after historical analysis, not selected to produce a preferred outcome.</p>
@@ -1047,6 +1058,44 @@ function setStyle(k) {
   $('mapcard').dataset.style = k;
 }
 const DCC_GEOJSON_URL = 'https://data.smartdublin.ie/dataset/666ac025-f0ba-47b3-ad12-63faf1b1d4d2/resource/899fc2ca-52a2-4a6b-8817-d2726e17c9c3/download/eco-counter-locations.geojson';
+async function testEcoCounterSites() {
+  const keyInput = $('ecoApiKey'), button = $('ecoApiTest'), result = $('ecoApiResult');
+  const status = $('ecoApiStatus'), register = $('srcEcoApi');
+  const key = keyInput ? keyInput.value.trim() : '';
+  if (!key) { result.textContent = 'Enter an API key first.'; return; }
+  button.disabled = true; button.textContent = 'Testing…';
+  status.textContent = 'TESTING'; status.className = 'st warn';
+  result.textContent = 'Requesting page 1 of the Eco-Counter Sites API…';
+  try {
+    const url = 'https://api.eco-counter.com/api/v2/sites?page=1&pageSize=100&sortBy=id&orderBy=asc';
+    const response = await fetch(url, { method: 'GET', headers: { 'X-API-KEY': key, 'Accept': 'application/json' } });
+    const bodyText = await response.text();
+    let body;
+    try { body = bodyText ? JSON.parse(bodyText) : null; } catch { body = bodyText; }
+    if (!response.ok) {
+      const message = typeof body === 'string' ? body.slice(0,500) : JSON.stringify(body).slice(0,800);
+      throw new Error('HTTP ' + response.status + (message ? ' — ' + message : ''));
+    }
+    const items = Array.isArray(body) ? body : body && (body.data || body.items || body.results || body.sites);
+    if (!Array.isArray(items)) throw new Error('HTTP ' + response.status + ', but the response shape was not a recognised sites list. Inspect the API response schema before integrating.');
+    const preview = items.slice(0,5).map(site => {
+      const id = site.id ?? site.siteId ?? site.site_id ?? 'ID not supplied';
+      const name = site.name ?? site.label ?? site.siteName ?? 'Unnamed site';
+      return '• ' + String(name) + ' (ID: ' + String(id) + ')';
+    }).join('\n');
+    status.textContent = 'SITES API CONNECTED'; status.className = 'st';
+    if (register) { register.textContent = 'Sites endpoint returned HTTP ' + response.status; register.className = 'st'; }
+    result.textContent = 'Connection successful · HTTP ' + response.status + '\nSites returned on this page: ' + items.length + '\n' + (preview || 'The response contained an empty sites list.') + '\n\nThis confirms the Sites endpoint only. It does not yet verify traffic counts or 15-minute freshness.';
+  } catch (error) {
+    const msg = error && error.message ? error.message : String(error);
+    status.textContent = msg.includes('Failed to fetch') || msg.includes('NetworkError') ? 'BROWSER REQUEST BLOCKED' : 'CONNECTION NOT VERIFIED';
+    status.className = 'st warn';
+    if (register) { register.textContent = 'Not verified · see connection test'; register.className = 'st warn'; }
+    result.textContent = msg + (msg.includes('Failed to fetch') || msg.includes('NetworkError') ? '\n\nThis may be a browser CORS/network restriction. It does not prove that the API key is invalid. A server-side proxy or local terminal test is needed.' : '');
+  } finally {
+    button.disabled = false; button.textContent = 'Test connection';
+  }
+}
 function setDccGeoStatus(message, state='warn') {
   const a = $('dccGeoStatus'), b = $('srcDccGeo'), c = $('dccResponsibleStatus');
   if (a) a.textContent = message;
@@ -1517,6 +1566,7 @@ document.addEventListener('pointerleave', () => { qa('.tilt,.mag').forEach(x => 
 })();
 
 /* ------------------------------------------------------------------ init */
+$('ecoApiTest').addEventListener('click', testEcoCounterSites);
 initMap(); renderLocations(); renderDetail(); loadSettingsLocal(); $('scenarioTeams').value=2; $('scenarioBudget').value=600; renderAlloc(); scenario(); renderHistory(); loadWeather();
 })();
 </script>
