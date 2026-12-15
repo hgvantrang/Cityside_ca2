@@ -64,3 +64,18 @@ Published corrected outputs: [zone summary JSON v2](data/cityside_zone_summary_v
 - Open-Meteo is the only currently live data API in the page.
 - Dublin City Council's published Eco-Visio pedestrian/cycle counter API is listed as available but is not connected. Provider credentials are required. The site's historical footfall summaries remain derived from downloaded source files.
 - Retailer systems and Google Sheets are not connected; business constraints are manually entered and saved locally in the browser.
+
+
+## Official DCC counter-location integration
+
+The Locations map now requests the public DCC / Smart Dublin Eco-Counter GeoJSON resource directly:
+`https://data.smartdublin.ie/dataset/666ac025-f0ba-47b3-ad12-63faf1b1d4d2/resource/899fc2ca-52a2-4a6b-8817-d2726e17c9c3/download/eco-counter-locations.geojson`
+
+The app validates the FeatureCollection and point coordinates, then exposes a separate **DCC counters** map layer. If the source is unavailable or browser CORS blocks the request, the dashboard displays a source-unavailable status and keeps the existing map usable.
+
+**Important source distinction:** the DCC GeoJSON is official counter-location metadata, not a 15-minute live count feed. The dataset page says the sensors update every 15 minutes, but the GeoJSON resource itself was last updated 11 March 2025. The Eco-Visio developer documentation describes OAuth2 client-credentials authentication and says API credentials are supplied for access. Until an actual authenticated count request succeeds, Cityside must not label count values as live. Historical DCC CSV summaries remain a separate source-derived dataset. The existing opportunity scores and business allocation remain illustrative and must not be interpreted as official DCC measurements or live operational recommendations.
+
+Sources:
+- DCC dataset: https://data.gov.ie/dataset/pedestrian-and-cycle-counter-api-for-dublin-region
+- Official counter GeoJSON: https://data.smartdublin.ie/dataset/666ac025-f0ba-47b3-ad12-63faf1b1d4d2/resource/899fc2ca-52a2-4a6b-8817-d2726e17c9c3/download/eco-counter-locations.geojson
+- Eco-Counter API documentation: https://developers.eco-counter.com/
