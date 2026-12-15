@@ -1157,31 +1157,55 @@ function wxIcon(kind, day) {
 }
 const COMPASS = ['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
 const dirName = d => COMPASS[Math.round(d / 22.5) % 16];
-const T = s => { const m = s.match(/(\d+)-(\d+)-(\d+)T(\d+):(\d+)/); return Date.UTC(+m[1], m[2] - 1, +m[3], +m[4], +m[5]); };
+const T = s => {
+  if (typeof s !== 'string') return NaN;
+  const m = s.match(/^(\\d{4})-(\\d{2})-(\\d{2})T(\\d{2}):(\\d{2})/);
+  if (!m) return NaN;
+  const parts = m.slice(1).map(Number), ms = Date.UTC(parts[0], parts[1] - 1, parts[2], parts[3], parts[4]), d = new Date(ms);
+  return d.getUTCFullYear() === parts[0] && d.getUTCMonth() === parts[1] - 1 && d.getUTCDate() === parts[2] && d.getUTCHours() === parts[3] && d.getUTCMinutes() === parts[4] ? ms : NaN;
+};
 const hm = ms => { const d = new Date(ms); return String(d.getUTCHours()).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0'); };
-let wxNow = null, wxRaw = null;
+let wxNow = null, wxRaw = null, wxController = null, wxRequestId = 0;
 const WX_SAMPLE = { temp: 8, feel: null, hum: null, rain: 0.6, wind: 18, gust: 29, dir: null, code: 80, day: true, live: false };
 async function loadWeather() {
-  const url = 'https://api.open-meteo.com/v1/forecast?latitude=53.3498&longitude=-6.2603&current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,wind_speed_10m,wind_gusts_10m,wind_direction_10m,is_day&hourly=temperature_2m,precipitation_probability,precipitation,weather_code&daily=sunrise,sunset&timezone=Europe%2FDublin&forecast_days=2&wind_speed_unit=kmh';
-  const controller = new AbortController();
+  const requestId = ++wxRequestId;
+  if (wxController) wxController.abort();
+  const controller = new AbortController(); wxController = controller;
   const timeout = setTimeout(() => controller.abort(), 12000);
+  const url = 'https://api.open-meteo.com/v1/forecast?latitude=53.3498&longitude=-6.2603&current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,wind_speed_10m,wind_gusts_10m,wind_direction_10m,is_day&hourly=temperature_2m,precipitation_probability,precipitation,weather_code&daily=sunrise,sunset&timezone=Europe%2FDublin&forecast_days=2&wind_speed_unit=kmh';
   try {
     const r = await fetch(url, { signal: controller.signal });
     if (!r.ok) throw new Error('HTTP ' + r.status);
-    const j = await r.json(), c = j && j.current;
+    const j = await r.json(), c = j && j.current, hourly = j && j.hourly, daily = j && j.daily;
     const required = ['temperature_2m','apparent_temperature','relative_humidity_2m','precipitation','weather_code','wind_speed_10m','wind_gusts_10m','wind_direction_10m','is_day'];
-    if (!c || typeof c.time !== 'string' || required.some(k => c[k] === null || c[k] === undefined || !Number.isFinite(Number(c[k]))) || !j.hourly || !['time','temperature_2m','precipitation_probability','precipitation','weather_code'].every(k => Array.isArray(j.hourly[k]) && j.hourly[k].length === j.hourly.time.length) || !j.daily || !Array.isArray(j.daily.sunrise) || !Array.isArray(j.daily.sunset) || j.daily.sunrise.length !== j.daily.sunset.length) {
-      throw new Error('The weather response was incomplete or had an unexpected structure.');
-    }
+    const numeric = required.every(k => c && c[k] !== null && c[k] !== undefined && Number.isFinite(Number(c[k])));
+    const validCurrent = c && typeof c.time === 'string' && Number.isFinite(T(c.time)) && numeric &&
+      Number(c.temperature_2m) >= -90 && Number(c.temperature_2m) <= 60 &&
+      Number(c.relative_humidity_2m) >= 0 && Number(c.relative_humidity_2m) <= 100 &&
+      Number(c.precipitation) >= 0 && Number(c.wind_speed_10m) >= 0 &&
+      Number(c.wind_gusts_10m) >= 0 && Number(c.wind_direction_10m) >= 0 &&
+      Number(c.wind_direction_10m) <= 360 && [0,1].includes(Number(c.is_day)) &&
+      Number.isInteger(Number(c.weather_code)) && Number(c.weather_code) >= 0 && Number(c.weather_code) <= 99;
+    const hourlyKeys = ['time','temperature_2m','precipitation_probability','precipitation','weather_code'];
+    const hourlyShape = hourly && hourlyKeys.every(k => Array.isArray(hourly[k]) && hourly[k].length > 0 && hourly[k].length === hourly.time.length);
+    const hourlyValues = hourlyShape && hourly.time.every((t,i) => Number.isFinite(T(t)) &&
+      [hourly.temperature_2m[i],hourly.precipitation_probability[i],hourly.precipitation[i],hourly.weather_code[i]].every(v => v !== null && v !== undefined && Number.isFinite(Number(v))) &&
+      Number(hourly.precipitation_probability[i]) >= 0 && Number(hourly.precipitation_probability[i]) <= 100 &&
+      Number(hourly.precipitation[i]) >= 0 && Number.isInteger(Number(hourly.weather_code[i])));
+    const dailyShape = daily && Array.isArray(daily.sunrise) && Array.isArray(daily.sunset) && daily.sunrise.length > 0 && daily.sunrise.length === daily.sunset.length;
+    const dailyValues = dailyShape && daily.sunrise.every((t,i) => Number.isFinite(T(t)) && Number.isFinite(T(daily.sunset[i])) && T(daily.sunset[i]) > T(t));
+    if (!validCurrent || !hourlyValues || !dailyValues) throw new Error('Weather response failed structure, timestamp or value validation.');
     wxRaw = j;
-    wxNow = { temp: Number(c.temperature_2m), feel: Number(c.apparent_temperature), hum: Number(c.relative_humidity_2m), rain: Number(c.precipitation), wind: Number(c.wind_speed_10m), gust: Number(c.wind_gusts_10m), dir: Number(c.wind_direction_10m), code: Number(c.weather_code), day: !!c.is_day, live: true };
+    wxNow = { temp: Number(c.temperature_2m), feel: Number(c.apparent_temperature), hum: Number(c.relative_humidity_2m), rain: Number(c.precipitation), wind: Number(c.wind_speed_10m), gust: Number(c.wind_gusts_10m), dir: Number(c.wind_direction_10m), code: Number(c.weather_code), day: !!Number(c.is_day), live: true };
   } catch (e) {
-    console.warn('Live weather unavailable; showing explicitly labelled sample values.', e);
-    wxRaw = null; wxNow = WX_SAMPLE;
+    if (requestId === wxRequestId) {
+      console.warn('Live weather unavailable; showing explicitly labelled sample values.', e);
+      wxRaw = null; wxNow = WX_SAMPLE;
+    }
   } finally {
     clearTimeout(timeout);
+    if (requestId === wxRequestId) { wxController = null; renderWeather(); }
   }
-  renderWeather();
 }
 function renderWeather() {
   const w = wxNow, [kind, desc] = WX_KIND(w.code), live = w.live, rd = Math.round;
