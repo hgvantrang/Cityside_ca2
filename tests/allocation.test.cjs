@@ -24,7 +24,7 @@ assert.equal(ll.length, data.length, 'Map coordinate count must match zone count
 assert.ok(!data.some(row => row[0] === 'Newcomen Bridge'), 'Zero-observation Newcomen Bridge must not appear in the interface.');
 assert.ok(data.every(row => Number.isFinite(row[2]) && Number.isFinite(row[3]) && Number.isFinite(row[8]) && Number.isFinite(row[9])), 'Primary and strict footfall measures and illustrative scores must be numeric.');
 
-const sourceCsv = fs.readFileSync(path.join(__dirname, '..', 'data', 'cityside_zone_latest_year_2025_v2.csv'), 'utf8').trim().split(/\\r?\\n/);
+const sourceCsv = fs.readFileSync(path.join(__dirname, '..', 'data', 'cityside_zone_latest_year_2025_v2.csv'), 'utf8').trim().split(/\r?\n/);
 const sourceHeader = sourceCsv[0].split(',');
 const sourceRows = new Map(sourceCsv.slice(1).map(line => {
   const values = line.split(',');
