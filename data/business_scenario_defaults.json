@@ -1,0 +1,91 @@
+{
+  "scenario_name": "Dublin retail activation — illustrative planning scenario",
+  "classification": "SIMULATED_ASSUMPTIONS_NOT_OBSERVED_BUSINESS_DATA",
+  "currency": "EUR",
+  "defaults": {
+    "available_teams": 3,
+    "total_budget_eur": 1500,
+    "cost_per_team_eur": 300,
+    "max_teams_per_zone": 1,
+    "minimum_opportunity_score": 60,
+    "activation_type": "Outdoor activation",
+    "excluded_zones": [],
+    "weather_policy": "Manual review is optional; no automated weather safety gate is connected."
+  },
+  "zone_opportunity_scores": [
+    {
+      "zone_id": "ZONE_01",
+      "zone_name": "North Retail Core",
+      "illustrative_opportunity_score": 88,
+      "score_basis": "Fictional placeholder for interface testing only; not calculated from footfall, sales or weather."
+    },
+    {
+      "zone_id": "ZONE_02",
+      "zone_name": "West Retail Core",
+      "illustrative_opportunity_score": 84,
+      "score_basis": "Fictional placeholder for interface testing only; not calculated from footfall, sales or weather."
+    },
+    {
+      "zone_id": "ZONE_03",
+      "zone_name": "Central Liffey & College Green",
+      "illustrative_opportunity_score": 81,
+      "score_basis": "Fictional placeholder for interface testing only; not calculated from footfall, sales or weather."
+    },
+    {
+      "zone_id": "ZONE_04",
+      "zone_name": "Grafton & South Retail Core",
+      "illustrative_opportunity_score": 78,
+      "score_basis": "Fictional placeholder for interface testing only; not calculated from footfall, sales or weather."
+    },
+    {
+      "zone_id": "ZONE_05",
+      "zone_name": "Baggot Street Corridor",
+      "illustrative_opportunity_score": 70,
+      "score_basis": "Fictional placeholder for interface testing only; not calculated from footfall, sales or weather."
+    },
+    {
+      "zone_id": "ZONE_06",
+      "zone_name": "Grand Canal Street",
+      "illustrative_opportunity_score": 67,
+      "score_basis": "Fictional placeholder for interface testing only; not calculated from footfall, sales or weather."
+    },
+    {
+      "zone_id": "ZONE_07A",
+      "zone_name": "Newcomen Bridge",
+      "illustrative_opportunity_score": 63,
+      "score_basis": "Fictional placeholder for interface testing only; not calculated from footfall, sales or weather."
+    },
+    {
+      "zone_id": "ZONE_07B",
+      "zone_name": "North Wall Quay & Samuel Beckett Bridge",
+      "illustrative_opportunity_score": 60,
+      "score_basis": "Fictional placeholder for interface testing only; not calculated from footfall, sales or weather."
+    },
+    {
+      "zone_id": "ZONE_08",
+      "zone_name": "Phibsborough",
+      "illustrative_opportunity_score": 56,
+      "score_basis": "Fictional placeholder for interface testing only; not calculated from footfall, sales or weather."
+    },
+    {
+      "zone_id": "ZONE_09",
+      "zone_name": "Portobello",
+      "illustrative_opportunity_score": 53,
+      "score_basis": "Fictional placeholder for interface testing only; not calculated from footfall, sales or weather."
+    }
+  ],
+  "allocation_rules": [
+    "Sort candidate zones by illustrative score descending.",
+    "Do not allocate below the user-selected score threshold.",
+    "Do not allocate to zones listed in user exclusions.",
+    "Respect available teams, total budget, cost per team and maximum teams per zone.",
+    "If manual weather review is selected, hold otherwise eligible rows pending a human check; no forecast-based safety judgement is made."
+  ],
+  "persistence": "User edits are stored in browser localStorage on that device/browser only. Export settings JSON to transfer manually. No server or Google Sheets sync is enabled.",
+  "limitations": [
+    "Zone boundaries are provisional.",
+    "Opportunity scores are fictional.",
+    "This simulator is not a real-world deployment recommendation.",
+    "Operational counter status and business eligibility require user validation."
+  ]
+}
