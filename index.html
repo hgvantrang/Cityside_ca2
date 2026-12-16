@@ -569,6 +569,18 @@ dialog[open]{animation:pop .5s var(--ease)}
  .eco-controls{display:grid;grid-template-columns:minmax(0,1fr)}
  .eco-controls .btn{justify-self:start}
 }
+.cm2.bot{min-width:0;max-width:96%}
+.cb.formatted{white-space:normal;line-height:1.55;overflow-wrap:anywhere}
+.cb.formatted :is(h1,h2,h3,h4,h5,h6){font:650 1rem/1.35 var(--sans);letter-spacing:normal;color:inherit;margin:.85em 0 .35em}
+.cb.formatted :is(p,ul,ol,dl,pre,blockquote){margin:.55em 0}
+.cb.formatted :is(ul,ol){padding-left:1.45em}
+.cb.formatted li+li{margin-top:.3em}
+.cb.formatted pre{white-space:pre-wrap}
+.cb.formatted dl{border-top:1px solid rgba(255,255,255,.18);padding-top:.55em}
+.cb.formatted dt{font-weight:600;color:#e8cc96}
+.cb.formatted dd{margin:0 0 .45em}
+.cb.formatted>:first-child{margin-top:0}
+.cb.formatted>:last-child{margin-bottom:0}
 </style>
 </head>
 <body>
@@ -948,6 +960,7 @@ Where shall we start?</div><small>Cityside · now</small></div></div>
 </aside>
 <button class="al" id="al" type="button" aria-label="Open Cityside assistant"><span class="sp">✳</span>Ask Cityside</button>
 
+<script src="./assets/markdown-it/markdown-it.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 (() => {
@@ -1510,7 +1523,28 @@ qa('.report').forEach(b => b.addEventListener('click', () => csv(...(a => [a[0],
   const close = () => { ap.classList.remove('open'); scrim.classList.remove('open'); };
   $('al').addEventListener('click', open); $('navAsk').addEventListener('click', open); $('ax').addEventListener('click', close); scrim.addEventListener('click', close);
   document.addEventListener('keydown', e => { if (e.key === 'Escape') { close(); closeMenu(); } });
-  function add(text, who) { const w = document.createElement('div'); w.className = 'cm2 ' + who; const b = document.createElement('div'); b.className = 'cb'; b.textContent = text; const m = document.createElement('small'); m.textContent = who === 'user' ? 'You · now' : 'Cityside · just now'; w.append(b, m); stream.append(w); stream.scrollTop = stream.scrollHeight; return w; }
+  const markdown = window.markdownit?.({html:false, breaks:true}).disable(['image','link','autolink']);
+  function renderReply(bubble, text) {
+    if (!markdown) { bubble.textContent = text; return; }
+    bubble.classList.add('formatted');
+    bubble.innerHTML = markdown.render(text);
+    for (const table of bubble.querySelectorAll('table')) {
+      const labels = Array.from(table.querySelectorAll('th'), cell => cell.textContent);
+      const entries = document.createDocumentFragment();
+      for (const row of table.tBodies[0].rows) {
+        const entry = document.createElement('dl');
+        Array.from(row.cells).forEach((cell, i) => {
+          const term = document.createElement('dt'), value = document.createElement('dd');
+          term.textContent = labels[i];
+          value.append(...cell.childNodes);
+          entry.append(term, value);
+        });
+        entries.append(entry);
+      }
+      table.replaceWith(entries);
+    }
+  }
+  function add(text, who) { const w = document.createElement('div'); w.className = 'cm2 ' + who; const b = document.createElement('div'); b.className = 'cb'; if (who === 'bot') renderReply(b, text); else b.textContent = text; const m = document.createElement('small'); m.textContent = who === 'user' ? 'You · now' : 'Cityside · just now'; w.append(b, m); stream.append(w); stream.scrollTop = stream.scrollHeight; return w; }
   function answer(q) {
     const s = q.toLowerCase(), top = data.slice().sort((a, b) => b[3] - a[3]).slice(0, 3);
     if (/\b(hello|hi|hey)\b|xin chào/.test(s)) return 'Hello. I’ll keep it useful and reasonably brief. What decision are we trying to improve?';

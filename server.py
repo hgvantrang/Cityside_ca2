@@ -88,6 +88,8 @@ class Dashboard(BaseHTTPRequestHandler):
                 return self.upstream(route, url.query)
         if url.path in {"/", "/index.html"}:
             file = ROOT / "index.html"
+        elif url.path == "/assets/markdown-it/markdown-it.min.js":
+            file = ROOT / url.path[1:]
         elif re.fullmatch(r"/data/[a-zA-Z0-9_-]+\.(json|geojson|csv)", url.path):
             file = ROOT / url.path[1:]
         else:

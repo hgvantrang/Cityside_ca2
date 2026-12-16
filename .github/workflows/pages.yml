@@ -35,7 +35,7 @@ jobs:
         run: |
           mkdir -p _site
           cp index.html .nojekyll _site/
-          cp -R data _site/
+          cp -R data assets _site/
       - name: Configure public Ask endpoint
         if: vars.CHAT_API_URL != ''
         env:
