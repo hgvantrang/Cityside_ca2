@@ -14,6 +14,9 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, {status:204, headers});
     if (request.method !== 'POST') return reply({error:'POST required'},405);
     if (!env.GROQ_API_KEY) return reply({error:'GROQ_API_KEY is missing on the Worker'},503);
+    if (env.CHAT_LIMIT && !(await env.CHAT_LIMIT.limit({key:request.headers.get('CF-Connecting-IP') || 'unknown'})).success) {
+      return reply({error:'Too many messages. Try again in a minute.'},429);
+    }
     const size = Number(request.headers.get('Content-Length'));
     if (!size || size > 32768) return reply({error:'Invalid message size'},413);
     const body = await request.json().catch(() => null);

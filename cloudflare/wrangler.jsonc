@@ -1,0 +1,9 @@
+{
+  "name": "cityside-ca2-chat",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-06-01",
+  "workers_dev": true,
+  "ratelimits": [
+    {"name":"CHAT_LIMIT","namespace_id":"17382","simple":{"limit":10,"period":60}}
+  ]
+}
