@@ -1522,10 +1522,25 @@ qa('.report').forEach(b => b.addEventListener('click', () => csv(...(a => [a[0],
     if (/help|what can|support|giúp/.test(s)) return 'I can help with four things in this prototype:\n• Explain the current allocation draft\n• Summarise the sample location ranking\n• Clarify demand vs operational weather risk\n• Explain data-source and validation limits\n\nI’m direct by design. The charts have enough drama already.';
     return 'I can help interpret the current prototype, but I don’t have a live AI connection or access to your underlying dataset in this page. Try asking about location ranking, allocation, weather, the map or data-source status.';
   }
-  function send(text) {
+  const chatHistory = [];
+  let waiting = false;
+  if (localEco) document.querySelector('.afn').textContent = 'Powered by Groq. Messages and dashboard context are sent to Groq.';
+  async function send(text) {
+    if (waiting) return;
     const q = (text || input.value).trim(); if (!q) return; add(q, 'user'); input.value = '';
     const t = document.createElement('div'); t.className = 'cm2 bot'; t.innerHTML = '<div class="cb typing"><i></i><i></i><i></i></div>'; stream.append(t); stream.scrollTop = stream.scrollHeight;
-    setTimeout(() => { t.remove(); add(answer(q), 'bot'); }, RM ? 0 : 750);
+    if (!localEco) { t.remove(); add(answer(q), 'bot'); return; }
+    waiting = true;
+    try {
+      const messages = [...chatHistory.slice(-8), {role:'user', content:q}];
+      const context = {settings:currentSettings(), allocation:alloc, weather:wxNow, traffic:$('ecoApiResult').textContent};
+      const response = await fetch('/api/chat', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({messages,context})});
+      const body = await response.json();
+      if (!response.ok) throw new Error(body.error || 'Chat unavailable');
+      add(body.reply, 'bot');
+      chatHistory.push(messages[messages.length - 1], {role:'assistant',content:body.reply.slice(0,4000)});
+    } catch (e) { add('Groq: ' + e.message, 'bot'); }
+    finally { t.remove(); waiting = false; }
   }
   $('cf').addEventListener('submit', e => { e.preventDefault(); send(); });
   qa('[data-prompt]').forEach(b => b.addEventListener('click', () => send(b.dataset.prompt)));

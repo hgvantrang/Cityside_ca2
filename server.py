@@ -17,19 +17,58 @@ ROUTES = {
 }
 
 
-def api_key():
-    if value := os.environ.get("ECO_COUNTER_API_KEY"):
+def api_key(variable="ECO_COUNTER_API_KEY"):
+    if value := os.environ.get(variable):
         return value.strip()
     config = ROOT / ".env.local"
     if config.is_file():
         for line in config.read_text(encoding="utf-8-sig").splitlines():
             name, _, value = line.partition("=")
-            if name.strip() == "ECO_COUNTER_API_KEY":
+            if name.strip() == variable:
                 return value.strip().strip('"').strip("'")
     return ""
 
 
 class Dashboard(BaseHTTPRequestHandler):
+    def do_POST(self):
+        host = self.headers.get("Host")
+        if host not in {f"localhost:{PORT}", f"127.0.0.1:{PORT}"} or self.headers.get("Origin") != "http://" + host:
+            return self.reply(403, b'{"error":"Local origin required"}')
+        if self.path != "/api/chat":
+            return self.reply(404, b'{"error":"Unknown route"}')
+        try:
+            size = int(self.headers.get("Content-Length", "0"))
+            if not 0 < size <= 32768:
+                raise ValueError()
+            body = json.loads(self.rfile.read(size))
+            messages = body["messages"]
+            if not isinstance(messages, list) or not 1 <= len(messages) <= 9 or any(
+                m["role"] not in ("user", "assistant") or not isinstance(m["content"], str)
+                or not 0 < len(m["content"]) <= 4000 for m in messages
+            ) or messages[-1]["role"] != "user":
+                raise ValueError()
+        except (ValueError, KeyError, TypeError):
+            return self.reply(400, b'{"error":"Invalid chat message"}')
+        key = api_key("GROQ_API_KEY")
+        if not key:
+            return self.reply(503, b'{"error":"Missing GROQ_API_KEY"}')
+        prompt = "You are the Cityside dashboard assistant. Answer in the user's language. Use the supplied dashboard snapshot for metrics. Scores are illustrative. Acknowledge unavailable information. Snapshot: " + json.dumps(body.get("context", {}))
+        payload = {"model":"openai/gpt-oss-20b","max_completion_tokens":450,
+                   "messages":[{"role":"system","content":prompt}] + [{"role":m["role"],"content":m["content"]} for m in messages]}
+        conn = http.client.HTTPSConnection("api.groq.com", timeout=25)
+        try:
+            conn.request("POST", "/openai/v1/chat/completions", json.dumps(payload),
+                         {"Authorization":"Bearer " + key,"Content-Type":"application/json"})
+            response = conn.getresponse()
+            if response.status != 200:
+                return self.reply(502, json.dumps({"error":f"Groq HTTP {response.status}"}).encode())
+            reply = json.load(response)["choices"][0]["message"]["content"]
+            self.reply(200, json.dumps({"reply":reply}).encode())
+        except (OSError, ValueError, KeyError, TypeError, IndexError, http.client.HTTPException):
+            self.reply(502, b'{"error":"Groq response unavailable"}')
+        finally:
+            conn.close()
+
     def reply(self, status, body, content_type="application/json"):
         self.send_response(status)
         self.send_header("Content-Type", content_type)
