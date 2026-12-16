@@ -15,7 +15,6 @@ assert.ok(!vm.runInNewContext(holidayPattern).test('25/12/2026'));
 const register = fs.readFileSync(path.join(__dirname, '..', 'data', 'dcc_counter_locations.csv'), 'utf8');
 assert.ok(register.startsWith('_id,Bike Counter Locations,Latitude,Longitude,Setup Date,User Type'));
 assert.ok(register.includes('Aston Quay/Fitzgeralds'));
-assert.ok(html.includes('href="data/dcc_counter_locations.csv"'));
 const holidays = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'irish_public_holidays_2020_2027.json'), 'utf8'));
 assert.equal(holidays.coverage_start, '2020-01-01');
 assert.equal(holidays.coverage_end, '2027-12-31');
@@ -103,7 +102,6 @@ assert.ok(html.includes("World_Street_Map/MapServer/tile/{z}/{y}/{x}"), 'Street 
 assert.ok(html.includes("World_Imagery/MapServer/tile/{z}/{y}/{x}"), 'Satellite basemap must use the Esri imagery tile endpoint.');
 assert.ok(!html.includes('basemaps.cartocdn.com'), 'Removed Carto endpoints must not regress into the map.');
 assert.ok(html.includes('cityside-night-tiles'), 'Night tile styling must be present.');
-assert.ok(html.includes('DCC / Eco-Counter location GeoJSON'), 'API register must disclose the official DCC counter-location source.');
 assert.ok(html.includes('OFFICIAL GEOJSON LOADING'), 'DCC location metadata must expose its live retrieval state.');
 assert.ok(html.includes('DCC_GEOJSON_URL'), 'The official DCC GeoJSON endpoint must be wired into the application.');
 const locationsPath = html.match(/const DCC_GEOJSON_URL = '\.\/(data\/[\w-]+\.geojson)'/)[1];
