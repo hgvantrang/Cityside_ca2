@@ -1524,17 +1524,19 @@ qa('.report').forEach(b => b.addEventListener('click', () => csv(...(a => [a[0],
   }
   const chatHistory = [];
   let waiting = false;
-  if (localEco) document.querySelector('.afn').textContent = 'Powered by Groq. Messages and dashboard context are sent to Groq.';
+  const publicChatEndpoint = '';
+  const chatEndpoint = localEco ? '/api/chat' : publicChatEndpoint;
+  if (chatEndpoint) document.querySelector('.afn').textContent = 'Powered by Groq. Messages and dashboard context are sent to Groq.';
   async function send(text) {
     if (waiting) return;
     const q = (text || input.value).trim(); if (!q) return; add(q, 'user'); input.value = '';
     const t = document.createElement('div'); t.className = 'cm2 bot'; t.innerHTML = '<div class="cb typing"><i></i><i></i><i></i></div>'; stream.append(t); stream.scrollTop = stream.scrollHeight;
-    if (!localEco) { t.remove(); add(answer(q), 'bot'); return; }
+    if (!chatEndpoint) { t.remove(); add(answer(q), 'bot'); return; }
     waiting = true;
     try {
       const messages = [...chatHistory.slice(-8), {role:'user', content:q}];
       const context = {settings:currentSettings(), allocation:alloc, weather:wxNow, traffic:$('ecoApiResult').textContent};
-      const response = await fetch('/api/chat', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({messages,context})});
+      const response = await fetch(chatEndpoint, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({messages,context}), signal:AbortSignal.timeout(35000)});
       const body = await response.json();
       if (!response.ok) throw new Error(body.error || 'Chat unavailable');
       add(body.reply, 'bot');

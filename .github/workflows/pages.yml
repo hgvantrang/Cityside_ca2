@@ -36,6 +36,24 @@ jobs:
           mkdir -p _site
           cp index.html .nojekyll _site/
           cp -R data _site/
+      - name: Configure public Ask endpoint
+        if: vars.CHAT_API_URL != ''
+        env:
+          CHAT_API_URL: ${{ vars.CHAT_API_URL }}
+        run: |
+          python3 - <<'PY'
+          import json, os, pathlib, urllib.parse
+          url = os.environ["CHAT_API_URL"]
+          parsed = urllib.parse.urlsplit(url)
+          if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password or parsed.query or parsed.fragment:
+              raise ValueError("CHAT_API_URL must be an HTTPS endpoint")
+          page = pathlib.Path("_site/index.html")
+          html = page.read_text()
+          marker = "const publicChatEndpoint = '';"
+          if html.count(marker) != 1:
+              raise ValueError("Missing public Ask configuration")
+          page.write_text(html.replace(marker, "const publicChatEndpoint = " + json.dumps(url).replace("<", "\\u003c") + ";"))
+          PY
       - name: Read business constraints from Google Sheets
         run: |
           python3 -m venv "$RUNNER_TEMP/sheets"
